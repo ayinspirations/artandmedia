@@ -18,6 +18,7 @@
 - Benchmark: Analyse führender Agenturen für Markenräume und Messebau als Design-Referenz (LIGANOVA, WECAUSE, Atelier Markgraph, Milla & Partner u. a.)
 
 ### 2. Konzept und Struktur
+- Neue Markenpositionierung umgesetzt: **„Ideen. Können. Machen.“** – kreativer Ideen- und Produktionspartner für Agenturen. Eigene Seite „Für Agenturen“, drei Kompetenzen, Rolle als diskreter Partner im Hintergrund
 - Neue Seitenstruktur mit sechs Leistungen, Schwerpunkt auf **Messebau, Storegestaltung und Möbelbau**
 - Portfolio mit Projekten statt einer losen Galerie: jedes Projekt mit eigener Seite (Kunde, Leistungen, Text, Bilder)
 - Klare Wege zur Anfrage: „Projekt anfragen“ auf jeder Seite, Telefon mit einem Tipp erreichbar

@@ -1,0 +1,42 @@
+{
+  "_hinweis": "Markenpositionierung (Kundenvorgabe, Dezember 2026). Texte in der Sie-Form der Website angeglichen.",
+  "claim": "Ideen. Können. Machen.",
+  "unterzeile": "Kreativer Ideen- und Produktionspartner für Agenturen.",
+  "dreiklang": "Ideen finden. Lösungen entwickeln. Qualität produzieren.",
+  "englisch": "Creative Thinking · Solution Development · Production",
+  "headline": ["Wir denken weiter.", "Wir machen möglich."],
+  "statement": "Hinter außergewöhnlichen Markenauftritten stehen Ideen, die weitergedacht wurden. Lösungen, die neu entwickelt wurden. Und Menschen, die aus Möglichkeiten Realität machen.",
+  "statement_gold": ["weitergedacht", "entwickelt", "Realität"],
+  "markentext": [
+    "ART AND MEDIA ist kreativer Ideen- und Produktionspartner für Agenturen.",
+    "Wir entwickeln eigene Ideen, bringen neue Perspektiven ein, finden individuelle Lösungen und setzen diese mit Leidenschaft und technischem Know-how um.",
+    "Von der ersten Inspiration bis zum fertigen Produkt verbinden wir kreatives Denken mit professioneller Produktion.",
+    "Dabei verstehen wir unsere Rolle: Wir arbeiten partnerschaftlich und diskret im Hintergrund. Damit Agenturen ihre Kunden begeistern können.",
+    "Wir sind nicht einfach diejenigen, die produzieren. Wir sind diejenigen, die mitdenken, mitentwickeln und möglich machen."
+  ],
+  "kompetenzen": [
+    {"titel": "Ideen entwickeln", "text": "Neue Ansätze finden, kreative Impulse geben und Möglichkeiten erkennen, die andere vielleicht noch nicht sehen."},
+    {"titel": "Lösungen schaffen", "text": "Konzepte weiterdenken, technische Herausforderungen lösen und aus Vorstellungen konkrete Möglichkeiten machen."},
+    {"titel": "Ideen produzieren", "text": "Mit Know-how, handwerklicher Präzision und Leidenschaft hochwertige Ergebnisse realisieren."}
+  ],
+  "partner_titel": ["Im Hintergrund.", "Im Ergebnis ganz vorne."],
+  "partner_intro": "Der starke Partner hinter den Kulissen.",
+  "partner_punkte": [
+    "Unsichtbar für den Endkunden, unverzichtbar für die Umsetzung.",
+    "Diskret in der Zusammenarbeit, kompromisslos in der Qualität.",
+    "Kein Konkurrenzdenken, sondern echtes partnerschaftliches Arbeiten.",
+    "Keine Selbstdarstellung, sondern Ergebnisse, die für sich sprechen."
+  ],
+  "zielgruppen": [
+    "Werbeagenturen",
+    "Design- und Brandingagenturen",
+    "Kommunikationsagenturen",
+    "Event- und Messeagenturen",
+    "Digital- und Kreativagenturen",
+    "Inhouse-Marketingabteilungen"
+  ],
+  "rampenlicht": ["Sie stehen im Rampenlicht.", "Wir stehen dahinter."],
+  "rampenlicht_text": "Gute Ideen brauchen starke Partner. Und starke Auftritte eine Produktion, auf die man sich verlassen kann.",
+  "cta": ["Gute Ideen brauchen", "starke Partner."],
+  "cta_text": "Erzählen Sie uns von Ihrem Projekt – wir denken mit und melden uns zeitnah."
+}

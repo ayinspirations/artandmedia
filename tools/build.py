@@ -61,6 +61,7 @@ ICON_CHEV = '<svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="m2
 # Logos aus den Original-Vektordaten (erzeugt von tools/logos.py aus upload/logos/*.pdf)
 BRAND = json.load(open(os.path.join(SITE, 'brand', 'inline.json')))
 LOGO_MARK = BRAND['mark']
+MARKE = json.load(open(os.path.join(CONTENT, 'marke.json')))
 LOGO = (f'<a class="logo" href="index.html" aria-label="ART AND MEDIA – Startseite">{LOGO_MARK}{BRAND["word"]}</a>')
 
 
@@ -123,6 +124,7 @@ def nav(active):
         <a class="nav__link nav__drop-btn" href="index.html#leistungen"{lcur}>Leistungen {ICON_CHEV}</a>
         <div class="nav__panel">{panel}</div>
       </div>
+      {a('agenturen.html', 'Für Agenturen', 'agenturen')}
       {a('kontakt.html', 'Kontakt', 'kontakt')}
       <a class="nav__link" href="https://artandmedia.shop" target="_blank" rel="noopener">Shop ↗</a>
       <a class="btn btn--small" href="kontakt.html#anfrage">Projekt anfragen</a>
@@ -136,8 +138,9 @@ def nav(active):
     <li><a href="projekte.html" style="--i:1">Projekte</a></li>
     <li><a href="index.html#leistungen" style="--i:2">Leistungen</a>
       <div class="menu__sub">{''.join(f'<a href="{s[3]}" style="--i:{i+3}">{e(s[1])}</a>' for i, s in enumerate(SERVICES))}</div></li>
-    <li><a href="kontakt.html" style="--i:8">Kontakt</a></li>
-    <li><a href="https://artandmedia.shop" target="_blank" rel="noopener" style="--i:9">Shop ↗</a></li>
+    <li><a href="agenturen.html" style="--i:8">Für Agenturen</a></li>
+    <li><a href="kontakt.html" style="--i:9">Kontakt</a></li>
+    <li><a href="https://artandmedia.shop" target="_blank" rel="noopener" style="--i:10">Shop ↗</a></li>
   </ul>
   <div class="menu__foot">
     <a href="tel:+491716103816">+49 171 6103816</a>
@@ -160,10 +163,11 @@ def footer():
       <div class="footer__col"><h3>Hauptsitz</h3><span>ART AND MEDIA</span><span>{hq['strasse']}</span><span>{hq['plz']} {hq['ort']}</span>
         <h3 style="margin-top:1.25rem">Niederlassung</h3><span>{br['strasse']}</span><span>{br['plz']} {br['ort']}</span></div>
       <div class="footer__col"><h3>Leistungen</h3>{svc}</div>
-      <div class="footer__col"><h3>Mehr</h3><a href="projekte.html">Projekte</a><a href="kontakt.html">Kontakt</a>
+      <div class="footer__col"><h3>Mehr</h3><a href="projekte.html">Projekte</a><a href="agenturen.html">Für Agenturen</a><a href="kontakt.html">Kontakt</a>
         <a href="https://artandmedia.shop" target="_blank" rel="noopener">Shop ↗</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div>
     </div>
-    <div class="footer__word" aria-hidden="true">{BRAND["word_full"]}</div>
+    <div class="footer__word" aria-hidden="true">{BRAND["word"].replace('class="logo__word"', 'class="footer__logo"')}</div>
+    <div class="footer__claim"><span class="gold">{e(MARKE['claim'])}</span><span>{e(MARKE['unterzeile'])}</span><span class="footer__en">{e(MARKE['englisch'])}</span></div>
     <div class="footer__bottom"><span>2000 – 2026 Copyright © ART AND MEDIA, alle Rechte vorbehalten.</span>
       <nav aria-label="Rechtliches"><a href="sortierung.html">Bildsortierung (Prototyp)</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></div>
   </div>
@@ -218,12 +222,12 @@ def page(filename, title, desc, body, active='', og_img=None):
     print('  ', filename)
 
 
-def cta(title='Sie haben die Idee.<br>Wir setzen sie um.'):
+def cta(title='<br>'.join(MARKE['cta']), text=MARKE['cta_text']):
     return f'''<section class="section">
   <div class="wrap cta">
     <span class="eyebrow eyebrow--gold" data-reveal>Projekt anfragen</span>
     <h2 class="display" data-split>{lines(*title.split('<br>'))}</h2>
-    <p class="lead muted" data-reveal style="--d:200;max-width:34ch">Erzählen Sie uns von Ihrem Vorhaben – wir melden uns zeitnah mit einer ersten Einschätzung.</p>
+    <p class="lead muted" data-reveal style="--d:200;max-width:34ch">{e(text)}</p>
     <div class="cta__actions" data-reveal style="--d:300">
       <a class="btn btn--gold" href="kontakt.html#anfrage">Projekt anfragen</a>
       <a class="btn btn--ghost" href="tel:+491716103816">0171 6103816</a>
@@ -257,27 +261,30 @@ def build_index():
                'EDEKA', 'Bosch', 'Global Rent-a-Car', 'MercedesTrophy']
     marquee = ''.join(f'<span>{e(c)}</span>' for c in clients * 2)
 
-    steps = [('Idee', 'Sie haben die Idee – wir hören zu, beraten und finden gemeinsam die beste Lösung für Ihren Auftritt.'),
-             ('Planung', 'Gestaltung, Materialwahl und technische Planung – abgestimmt mit Ihnen, Architekten und Bauherren.'),
+    steps = [('Idee', 'Ihre Idee oder unser Impuls – wir denken mit, bringen neue Perspektiven ein und entwickeln die beste Lösung.'),
+             ('Planung', 'Konzepte weiterdenken, Materialien wählen, technische Herausforderungen lösen – abgestimmt mit Ihnen und Ihrem Kunden.'),
              ('Produktion', 'Wir sind Hersteller und Dienstleister: Standbau, Möbel, Schilder, Schriften, Drucke und Lichtwerbung.'),
              ('Montage', 'Fach- und termingerecht vor Ort – an Fassade, im Store, auf der Messe oder im Gebäude.')]
     steps_html = ''.join(f'<div class="step" data-reveal style="--d:{i*90}"><span class="step__n">{i+1:02d}</span><h3 class="h3">{t}</h3><p>{d}</p></div>'
                          for i, (t, d) in enumerate(steps))
 
-    statement = ('ART AND MEDIA ist Gestalter, Ideenfinder und Produzent. '
-                 'Wir bauen Messestände, gestalten Stores, fertigen Möbel nach Maß und setzen Marken mit Werbetechnik ins Licht – alles aus einer Hand.')
+    statement = MARKE['statement']
+    komp = ''.join(f'<div class="komp__item" data-reveal style="--d:{i*110}"><span class="svc__num">{i+1:02d}</span><h3 class="h3">{e(k["titel"])}</h3><p>{e(k["text"])}</p></div>'
+                   for i, k in enumerate(MARKE['kompetenzen']))
+    punkte = ''.join(f'<li data-reveal style="--d:{(i % 2) * 70}">{e(x)}</li>' for i, x in enumerate(MARKE['partner_punkte']))
+    ziel = ''.join(f'<li data-reveal style="--d:{i * 50}">{e(z)}</li>' for i, z in enumerate(MARKE['zielgruppen']))
 
     body = f'''
 <section class="hero hero--logo-top" aria-label="Einleitung">
   <div class="hero__sticky">
     <div class="hero__text wrap">
-      <span class="eyebrow eyebrow--plain">Messebau · Storegestaltung · Möbelbau · Werbetechnik</span>
-      <h1 class="display hero__title">{lines('Wir setzen Marken', 'ins Licht.')}</h1>
+      <span class="eyebrow eyebrow--plain eyebrow--gold">{e(MARKE['claim'])}</span>
+      <h1 class="display hero__title">{lines(*MARKE['headline'])}</h1>
     </div>
     <div class="hero__media">{media(hero_rel, '100vw', 'Leuchtende 3D-Logos von Mercedes-Benz und Mercedes-AMG PETRONAS Formula One Team an einer Gebäudefassade', eager=True)}</div>
     <div class="hero__caption wrap">
-      <p class="h3">Messebau, Storegestaltung, Möbelbau und Werbetechnik aus Gärtringen und Schönaich.</p>
-      <a class="btn btn--ghost" href="projekte.html">Alle Projekte ansehen</a>
+      <div class="hero__claim"><p class="h3">{e(MARKE['unterzeile'])}</p><p class="muted">Messebau · Storegestaltung · Möbelbau · Werbetechnik</p></div>
+      <a class="btn btn--ghost" href="agenturen.html">Für Agenturen</a>
     </div>
     <span class="hero__scroll" aria-hidden="true"></span>
   </div>
@@ -285,7 +292,17 @@ def build_index():
 
 <section class="section">
   <div class="wrap wrap--text">
-    <p class="statement">{split_words(statement, ('Messestände,', 'Stores,', 'Möbel'))}</p>
+    <p class="statement">{split_words(statement, MARKE['statement_gold'])}</p>
+  </div>
+</section>
+
+<section class="section--tight" style="padding-top:0" aria-label="Kompetenzen">
+  <div class="wrap">
+    <div class="section-head"><div class="section-head__text">
+      <span class="eyebrow" data-reveal>Was uns ausmacht</span>
+      <h2 class="h2" data-split>{lines(e(MARKE['claim']))}</h2>
+    </div></div>
+    <div class="komp">{komp}</div>
   </div>
 </section>
 
@@ -302,12 +319,28 @@ def build_index():
   </div>
 </section>
 
-<section class="section" id="leistungen">
+<section class="section" id="agenturen">
+  <div class="wrap partner">
+    <div class="section-head__text">
+      <span class="eyebrow eyebrow--gold" data-reveal>Für Agenturen</span>
+      <h2 class="display" data-split>{lines(*MARKE['partner_titel'])}</h2>
+      <p class="lead muted" data-reveal>{e(MARKE['partner_intro'])}</p>
+    </div>
+    <div>
+      <ul class="deliver deliver--single">{punkte}</ul>
+      <h3 class="eyebrow eyebrow--plain" style="margin-top:var(--stack-l)" data-reveal>Wir arbeiten für</h3>
+      <ul class="audience">{ziel}</ul>
+      <a class="link-arrow" style="margin-top:var(--stack-m)" href="agenturen.html" data-reveal>Zusammenarbeit mit Agenturen {ICON_ARROW}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="leistungen" style="padding-top:0">
   <div class="wrap">
     <div class="section-head">
       <div class="section-head__text">
         <span class="eyebrow" data-reveal>Leistungen</span>
-        <h2 class="h2" data-split>{lines('Alles aus einer Hand.', 'Von der Idee bis zur Montage.')}</h2>
+        <h2 class="h2" data-split>{lines('Von der ersten Idee', 'bis zum fertigen Produkt.')}</h2>
       </div>
     </div>
     <div class="svc">
@@ -338,15 +371,72 @@ def build_index():
 </section>
 
 <section class="section--tight" aria-label="Kunden">
-  <div class="wrap" style="margin-bottom:var(--stack-m)"><span class="eyebrow" data-reveal>Für Marken wie</span></div>
+  <div class="wrap" style="margin-bottom:var(--stack-m)"><span class="eyebrow" data-reveal>Umgesetzt für Marken wie</span></div>
   <div class="marquee"><div class="marquee__track">{marquee}</div></div>
 </section>
 
 {cta()}
 '''
-    page('index.html', 'ART AND MEDIA – Messebau, Storegestaltung, Möbelbau und Werbetechnik',
-         'ART AND MEDIA aus Gärtringen und Schönaich: Messebau, Storegestaltung, Möbelbau nach Maß, 3D- und LED-Buchstaben, Lichtwerbung und Leitsysteme – alles aus einer Hand.',
+    page('index.html', f"ART AND MEDIA – {MARKE['claim']}",
+         'Kreativer Ideen- und Produktionspartner für Agenturen: Messebau, Storegestaltung, Möbelbau, Lichtwerbung und Werbetechnik – diskret im Hintergrund, von der Idee bis zum fertigen Produkt.',
          body, og_img=full_src(hero_rel))
+
+
+def build_agenturen():
+    rel = BY_SLUG['mercedes-claims']['bilder'][0]
+    komp = ''.join(f'<div class="komp__item" data-reveal style="--d:{i*110}"><span class="svc__num">{i+1:02d}</span><h3 class="h3">{e(k["titel"])}</h3><p>{e(k["text"])}</p></div>'
+                   for i, k in enumerate(MARKE['kompetenzen']))
+    punkte = ''.join(f'<li data-reveal style="--d:{(i % 2) * 70}">{e(x)}</li>' for i, x in enumerate(MARKE['partner_punkte']))
+    ziel = ''.join(f'<li data-reveal style="--d:{i * 50}">{e(z)}</li>' for i, z in enumerate(MARKE['zielgruppen']))
+    mt = MARKE['markentext']
+    leist = ''.join(f'<a href="{s[3]}"><span>{i:02d}</span><strong>{e(s[1])}</strong></a>' for i, s in enumerate(SERVICES, 1))
+    body = f'''
+<section class="p-hero p-hero--service p-hero--spot">
+  {media(rel, '100vw', 'Bühne einer Konferenz, umgesetzt von ART AND MEDIA', eager=True)}
+  <div class="p-hero__text wrap">
+    <span class="eyebrow eyebrow--gold">Für Agenturen</span>
+    <h1 class="display" data-split>{lines(*MARKE['rampenlicht'])}</h1>
+    <p class="lead p-hero__lead" data-reveal style="--d:300">{e(MARKE['rampenlicht_text'])}</p>
+  </div>
+</section>
+<section class="section wrap">
+  <div class="l-text">
+    <p class="eyebrow eyebrow--gold" data-reveal>{e(MARKE['claim'])}</p>
+    <div>
+      <p class="lead" data-reveal>{e(mt[0])}</p>
+      {''.join(f'<p class="prose" style="margin-top:var(--stack-m)" data-reveal>{e(t)}</p>' for t in mt[1:])}
+      <p class="lead gold" style="margin-top:var(--stack-l)" data-reveal>ART AND MEDIA. {e(MARKE['claim'])}</p>
+    </div>
+  </div>
+</section>
+<section class="section--tight wrap" style="padding-top:0">
+  <div class="section-head"><div class="section-head__text">
+    <span class="eyebrow" data-reveal>Drei Kompetenzen</span>
+    <h2 class="h2" data-split>{lines(*MARKE['headline'])}</h2>
+  </div></div>
+  <div class="komp">{komp}</div>
+</section>
+<section class="section wrap">
+  <div class="partner">
+    <div class="section-head__text">
+      <span class="eyebrow" data-reveal>Unsere Rolle</span>
+      <h2 class="display" data-split>{lines(*MARKE['partner_titel'])}</h2>
+      <p class="lead muted" data-reveal>{e(MARKE['partner_intro'])}</p>
+    </div>
+    <div>
+      <ul class="deliver deliver--single">{punkte}</ul>
+      <h3 class="eyebrow eyebrow--plain" style="margin-top:var(--stack-l)" data-reveal>Wir arbeiten für</h3>
+      <ul class="audience">{ziel}</ul>
+    </div>
+  </div>
+</section>
+<section class="section--tight wrap" style="padding-top:0">
+  <span class="eyebrow" data-reveal style="margin-bottom:var(--stack-m)">Was wir für Sie umsetzen</span>
+  <nav class="l-nav" data-reveal aria-label="Leistungen">{leist}</nav>
+</section>
+{cta()}
+'''
+    page('agenturen.html', 'Für Agenturen – ART AND MEDIA', f"{MARKE['unterzeile']} {MARKE['dreiklang']} Diskret im Hintergrund, kompromisslos in der Qualität.", body, 'agenturen')
 
 
 def build_projekte():
@@ -528,6 +618,7 @@ def build_kontakt():
         <div class="field"><input id="f-tel" name="telefon" type="tel" autocomplete="tel" placeholder=" "><label for="f-tel">Telefon</label></div>
       </div>
       <div class="field"><input id="f-mail" name="email" type="email" autocomplete="email" placeholder=" " required><label for="f-mail">E-Mail*</label><span class="field__err">Bitte geben Sie eine gültige E-Mail-Adresse an.</span></div>
+      <fieldset><legend>Sie sind (optional)</legend><div class="topics">{''.join(f'<input type="radio" id="r-{i}" name="absender" value="{x}"><label for="r-{i}">{x}</label>' for i, x in enumerate(['Agentur', 'Inhouse-Marketing', 'Unternehmen']))}</div></fieldset>
       <fieldset><legend>Worum geht es? (optional)</legend><div class="topics">{topics}</div></fieldset>
       <div class="field"><textarea id="f-msg" name="nachricht" placeholder=" " required></textarea><label for="f-msg">Nachricht*</label><span class="field__err">Bitte schreiben Sie uns kurz, worum es geht.</span></div>
       <label class="check"><input type="checkbox" name="datenschutz"><span>Ich habe die <a href="datenschutz.html">Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Beantwortung der Anfrage einverstanden.*</span></label>
@@ -640,6 +731,7 @@ if __name__ == '__main__':
     print('Baue site/ …')
     build_index()
     build_projekte()
+    build_agenturen()
     for i, p in enumerate(PROJECTS):
         build_project(i, p)
     for s in SERVICES:
