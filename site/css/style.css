@@ -786,28 +786,48 @@ ul, ol { padding: 0; list-style: none; }
 @keyframes w-on-gold { from { color: rgba(245,245,247,0.16); } to { color: var(--gold); } }
 @supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) { .statement .w.gold { animation-name: w-on-gold; } } }
 
-/* Startseite: Einfliegen + Zoom, an die Scroll-Position gekoppelt */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .js .fly[data-reveal], .js .fly[data-reveal].is-in, .js .media.fly {
-      opacity: 1; transform: none; transition: none;
-      /* Langer Weg wie bei Apple: schiebt sich hoch, bis die Karte etwa die Bildschirmmitte erreicht, und läuft weich aus */
-      animation: fly-in cubic-bezier(.4, 0, .2, 1) both; animation-timeline: view(); animation-range: entry 0% cover 66%;
-    }
-    /* Galerie: Bild-Reveal per Scroll statt per Zeit */
-    .js .fly[data-reveal="media"] img { transform: none; transition: opacity 0.5s var(--ease); }
-    /* Bildrahmen hat overflow:hidden (eigener Scroll-Container) → Zeitleiste der Karte benennen und erben */
-    .fly { view-timeline: --fly block; }
-    .fly .media img, .fly.media img { animation: img-zoom linear both; animation-timeline: --fly; animation-range: entry 0% exit 100%; }
-    @media (min-width: 1024px) {
-      .grid .fly:nth-child(3n+2) { animation-range: entry 6% cover 69%; }
-      .grid .fly:nth-child(3n) { animation-range: entry 12% cover 72%; }
-      .gallery__item--half.fly:nth-child(even) { animation-range: entry 6% cover 69%; }
-    }
-  }
+/* Touch-Geräte (iPhone/Android): keine scroll-gekoppelten Effekte auf Unterseiten.
+   Titelbild steht ruhig, Einleitungstext blendet als Ganzes weich ein (zeitgesteuert, GPU).
+   Damit kann nichts mehr hinter dem Scrollen herhinken. */
+@media (hover: none) {
+  .p-hero img { animation: none !important; transform: none !important; }
+  .statement .w { animation: none !important; color: var(--fg); }
+  .statement .w.gold { color: var(--gold); }
 }
-@keyframes fly-in { from { translate: 0 150px; opacity: 0; } 28% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
-@keyframes img-zoom { from { scale: 1; } to { scale: 1.12; } }
+/* Laufband anhalten, solange es nicht sichtbar ist (spart Grafikleistung beim Scrollen) */
+.marquee.is-paused .marquee__track { animation-play-state: paused; }
+
+/* Bilder „faden“ weich von unten herein – wie Apple-Bildkacheln.
+   Zeitgesteuert (nicht scrollgesteuert): immer gleich weich, egal wie schnell gescrollt wird.
+   main.js startet die Animation erst, wenn das Foto dekodiert ist, und staffelt nebeneinanderliegende Bilder. */
+.js .fly {
+  opacity: 0; transform: translate3d(0, 90px, 0);
+  transition: opacity 1.2s cubic-bezier(.25, .1, .25, 1) var(--fd, 0ms), transform 1.5s cubic-bezier(.16, 1, .3, 1) var(--fd, 0ms);
+}
+.js .fly.is-shown { opacity: 1; transform: none; }
+.js .fly .media img, .js .media.fly img {
+  scale: 1.1;
+  transition: scale 2s cubic-bezier(.16, 1, .3, 1) var(--fd, 0ms), transform 1.1s var(--ease), filter 0.8s var(--ease), opacity 0.5s var(--ease);
+}
+.js .fly.is-shown .media img, .js .media.fly.is-shown img { scale: 1; }
+
+/* Referenz-Mosaik: Kachel bleibt fest (keine Lücken), nur das Foto gleitet in der Kachel hoch und blendet ein */
+.js .grid .fly { opacity: 1; transform: none; transition: none; }
+.js .grid .fly .card__media { background: var(--bg); }
+.js .grid .fly .card__media img {
+  opacity: 0; translate: 0 14%; scale: 1.14;
+  transition: opacity 1.1s cubic-bezier(.25, .1, .25, 1) var(--fd, 0ms), translate 1.5s cubic-bezier(.16, 1, .3, 1) var(--fd, 0ms),
+              scale 2s cubic-bezier(.16, 1, .3, 1) var(--fd, 0ms), transform 1.1s var(--ease), filter 0.8s var(--ease);
+}
+.js .grid .fly.is-shown .card__media img { opacity: 1; translate: 0 0; scale: 1; }
+.js .grid .fly .card__caption { opacity: 0; transform: translate3d(0, 16px, 0); transition: opacity 1s var(--ease) calc(var(--fd, 0ms) + 150ms), transform 1.2s var(--ease) calc(var(--fd, 0ms) + 150ms); }
+.js .grid .fly.is-shown .card__caption { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .fly { opacity: 1; transform: none; }
+  .js .fly .media img, .js .media.fly img, .js .grid .fly .card__media img { scale: 1; translate: none; opacity: 1; }
+  .js .grid .fly .card__caption { opacity: 1; transform: none; }
+}
 
 /* Grid-Karten: gestaffelt */
 .js .grid [data-reveal] { transform: translateY(48px); }

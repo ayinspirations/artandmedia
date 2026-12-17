@@ -85,11 +85,12 @@ def full_src(rel):
     return f"img/{m['name']}-{m['sizes'][-1]}.webp"
 
 
-def card(p, sizes='(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw', delay=0, fly=True):
+def card(p, sizes='(max-width: 639px) 66vw, (max-width: 1023px) 50vw, 33vw', delay=0, fly=True):
     keys = ' '.join(p['leistung_keys'])
     tags = ' · '.join(SVC[k][2] for k in p['leistung_keys'])
     alt = f"{p['kunde']} – {p['titel']}"
-    return f'''<a class="card{' fly' if fly else ''}" href="projekt-{p['slug']}.html" data-l="{keys}" data-reveal style="--d:{delay}">
+    reveal = '' if fly else ' data-reveal'
+    return f'''<a class="card{' fly' if fly else ''}" href="projekt-{p['slug']}.html" data-l="{keys}"{reveal} style="--d:{delay}">
   <figure class="card__media media" style="--c:{manifest[p['cover']]['color']}">{img_tag(p['cover'], sizes, alt)}</figure>
   <div class="card__overlay" aria-hidden="true"><span class="card__client">{e(p['kunde'])}</span><span class="card__title">{e(p['titel'])}</span></div>
   <span class="card__tags" aria-hidden="true">{e(tags)}</span>
@@ -256,7 +257,7 @@ def build_index():
     for i, (key, label, short, href, md, (pslug, pidx)) in enumerate(SERVICES):
         rel = BY_SLUG[pslug]['bilder'][pidx]
         svc_items.append(f'''<div class="svc__item">
-      {media(rel, '(max-width: 899px) 100vw, 1px', label, cls='svc__img-inline fly')}
+      {media(rel, '(max-width: 899px) 66vw, 1px', label, cls='svc__img-inline fly')}
       <span class="svc__num">{i+1:02d}</span>
       <h3 class="h2">{e(label)}</h3>
       <p>{e(TEASER[key])}</p>
@@ -295,7 +296,7 @@ def build_index():
 
 <section class="section">
   <div class="wrap wrap--text">
-    <p class="statement" style="--step:calc(42% / {len(statement.split(' '))})">{split_words(statement, MARKE['statement_gold'])}</p>
+    <p class="statement" data-reveal style="--step:calc(42% / {len(statement.split(' '))})">{split_words(statement, MARKE['statement_gold'])}</p>
   </div>
 </section>
 
@@ -469,7 +470,7 @@ def build_project(i, p):
     related = sorted(pool, key=lambda q: (-len(keys & set(q['leistung_keys'])), q['kunde'] == 'Verschiedene Kunden',
                                           (PROJECTS.index(q) - i) % len(PROJECTS)))[:3]
     main_key = p['leistung_keys'][0]
-    more_cards = '\n'.join(card(q, sizes='(max-width: 767px) 80vw, 33vw', fly=False) for q in related)
+    more_cards = '\n'.join(card(q, sizes='(max-width: 767px) 55vw, 33vw', fly=False) for q in related)
     imgs = p['bilder']
     hero = imgs[0]
     # Galerie: Querformate breit/voll im Wechsel, Hochformate paarweise nebeneinander
@@ -491,10 +492,10 @@ def build_project(i, p):
         for n, rel in enumerate(rels):
             m = manifest[rel]
             cls = 'gallery__item' + ('' if kind == 'full' else f' gallery__item--{kind}')
-            sizes = {'half': '(max-width: 767px) 100vw, 50vw', 'narrow': '(max-width: 767px) 85vw, 50vw'}.get(kind, '(max-width: 767px) 100vw, 85vw')
+            sizes = {'half': '(max-width: 767px) 66vw, 50vw', 'narrow': '(max-width: 767px) 60vw, 50vw'}.get(kind, '(max-width: 767px) 66vw, 85vw')
             alt = f"{p['kunde']} – {p['titel']}, Bild {j+2}"
             ar = f"--ar:{m['w']} / {m['h']}"
-            gal.append(f'<figure class="{cls} fly" role="button" tabindex="0" aria-label="Bild vergrößern" data-full="{full_src(rel)}" data-reveal="media" style="--d:{n * 120}">'
+            gal.append(f'<figure class="{cls} fly" role="button" tabindex="0" aria-label="Bild vergrößern" data-full="{full_src(rel)}">'
                        f'{media(rel, sizes, alt, style=ar)}</figure>')
             j += 1
     # Lightbox enthält auch das Hero-Bild nicht – bewusst: Galerie = Detailbilder

@@ -7,6 +7,7 @@
   // Browser mit CSS Scroll-Driven Animations: Animationen laufen synchron im Scroll-Prozess (CSS),
   // JavaScript liefert dann nur noch einmalig gemessene Werte.
   const SDA = window.CSS && CSS.supports('animation-timeline: scroll()');
+  const TOUCH = window.matchMedia('(hover: none)').matches;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -14,7 +15,7 @@
 
   /* ---------- Bilder sanft einblenden ---------- */
   $$('.media img').forEach(img => {
-    if ((img.complete && img.naturalWidth) || img.getAttribute('fetchpriority') === 'high') return;
+    if ((img.complete && img.naturalWidth) || img.getAttribute('fetchpriority') === 'high' || img.closest('.fly')) return;
     img.setAttribute('data-loading', '');
     const done = () => img.removeAttribute('data-loading');
     img.addEventListener('load', done, { once: true });
@@ -25,10 +26,46 @@
   if ('IntersectionObserver' in window) {
     const pre = new IntersectionObserver(entries => entries.forEach(en => {
       if (!en.isIntersecting) return;
-      en.target.loading = 'eager';
-      pre.unobserve(en.target);
+      const img = en.target;
+      img.loading = 'eager';
+      pre.unobserve(img);
+      const dec = () => { if (img.decode) img.decode().catch(() => {}); };
+      if (img.complete && img.naturalWidth) dec(); else img.addEventListener('load', dec, { once: true });
     }), { rootMargin: '150% 0px 150% 0px' });
     $$('img[loading="lazy"]').forEach(img => pre.observe(img));
+  }
+
+  /* ---------- Bilder weich von unten einblenden (Apple-Stil) ----------
+     Start erst, wenn das Bild dekodiert ist (kein „leerer Kasten, dann Bild“).
+     Gleichzeitig sichtbar werdende Bilder werden von links nach rechts gestaffelt. */
+  const flies = $$('.fly');
+  if (flies.length) {
+    const ready = el => {
+      const img = $('img', el);
+      if (!img) return Promise.resolve();
+      if (img.loading === 'lazy') img.loading = 'eager';
+      const done = img.complete && img.naturalWidth ? Promise.resolve() : new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); });
+      const decoded = done.then(() => (img.decode ? img.decode().catch(() => {}) : null));
+      return Promise.race([decoded, new Promise(r => setTimeout(r, 1500))]);
+    };
+    const show = (el, delay) => { el.style.setProperty('--fd', `${delay}ms`); requestAnimationFrame(() => el.classList.add('is-shown')); };
+    if (reduce || !('IntersectionObserver' in window)) flies.forEach(el => el.classList.add('is-shown'));
+    else {
+      // Bilder schon vorab laden, Animation erst beim Sichtbarwerden
+      const pre = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { ready(en.target); pre.unobserve(en.target); } }), { rootMargin: '150% 0px 150% 0px' });
+      const io = new IntersectionObserver(es => {
+        const vis = es.filter(en => en.isIntersecting).sort((a, b) => (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left));
+        let row = null, k = 0;
+        vis.forEach(en => {
+          io.unobserve(en.target);
+          const top = Math.round(en.boundingClientRect.top / 40);
+          k = row === top ? k + 1 : 0; row = top;
+          const delay = Math.min(k, 3) * 120;
+          ready(en.target).then(() => show(en.target, delay));
+        });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+      flies.forEach(el => { pre.observe(el); io.observe(el); });
+    }
   }
 
   /* ---------- Lade-Animation ---------- */
@@ -92,7 +129,7 @@
      - Höhenänderungen durch die Mobil-Adressleiste lösen keine Neuberechnung aus */
   const hero = $('.hero');
   const pHero = $('.p-hero');
-  const pHeroImg = pHero && $('img', pHero);
+  const pHeroImg = pHero && !TOUCH && $('img', pHero);
   const statements = $$('.statement');
   statements.forEach(st => { st._words = $$('.w', st); st._lit = -1; });
 
@@ -179,7 +216,13 @@
     requestAnimationFrame(() => { onHeader(); scrub(); ticking = false; });
   };
   window.addEventListener('scroll', onScroll, { passive: true });
-  if (SDA) statements.forEach(st => st._words.forEach(w => w.classList.add('on')));
+  if (SDA || TOUCH) statements.forEach(st => { st._words.forEach(w => w.classList.add('on')); st._words = []; });
+
+  /* Laufband nur animieren, wenn sichtbar */
+  $$('.marquee').forEach(m => {
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(es => es.forEach(en => m.classList.toggle('is-paused', !en.isIntersecting))).observe(m);
+  });
 
   // Neu messen nur bei echter Größenänderung (Breite oder große Höhenänderung), nicht bei der Adressleiste
   let lastW = document.documentElement.clientWidth, lastH = window.innerHeight, resizeTimer = 0;
