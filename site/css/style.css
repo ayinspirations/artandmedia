@@ -265,7 +265,7 @@ ul, ol { padding: 0; list-style: none; }
 .media { position: relative; overflow: hidden; background: var(--c, #1c1c1e); }
 .media img { width: 100%; height: 100%; object-fit: cover; }
 .media img[data-loading] { opacity: 0; }
-.media img { transition: opacity 0.8s var(--ease); }
+.media img { transition: opacity 0.5s var(--ease); }
 
 /* ---------- Hero (Startseite) – Apple-artige „Expanding Media“ ----------
    Performance: Es werden nur transform/opacity animiert (GPU, kein Neuzeichnen).
@@ -512,7 +512,7 @@ ul, ol { padding: 0; list-style: none; }
 /* ---------- Projekt-Detail ---------- */
 .p-hero { position: relative; height: 92vh; height: 92svh; min-height: 520px; overflow: hidden; --p: 0; }
 .p-hero .media { position: absolute; inset: 0; }
-.p-hero img { will-change: transform; }
+.p-hero img { transform-origin: 50% 0; }
 .p-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.35) 100%); }
 .p-hero__text { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(2rem, 7vh, 5rem); display: grid; gap: 1rem; }
 .p-hero__text .h1 { max-width: 20ch; }
@@ -552,7 +552,7 @@ ul, ol { padding: 0; list-style: none; }
   position: relative; display: block; height: 70vh; min-height: 420px; overflow: hidden; isolation: isolate;
 }
 .next .media { position: absolute; inset: 0; z-index: -1; }
-.next img { transition: transform 1.4s var(--ease); will-change: transform; }
+.next img { transition: transform 1.4s var(--ease); }
 .next::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(0,0,0,0.55); transition: opacity 1s var(--ease); }
 .next:hover img { transform: scale(1.05); }
 .next:hover::before { opacity: 0.75; }
@@ -712,6 +712,59 @@ ul, ol { padding: 0; list-style: none; }
 .js [data-reveal="media"] img { transform: scale(1.12); transition: transform 1.6s var(--ease), opacity 0.8s var(--ease); transition-delay: calc(var(--d, 0) * 1ms); }
 .js [data-reveal="media"].is-in { opacity: 1; transform: none; }
 .js [data-reveal="media"].is-in img { transform: none; }
+
+/* ==== Scroll-gekoppelte Animationen (CSS Scroll-Driven Animations) ====
+   Laufen synchron zum Scrollen im Compositor – auch auf iPhones kein Nachhinken.
+   main.js setzt nur einmalig die gemessenen Werte --hT/--hX/--hB/--hS und übernimmt
+   die Animationen selbst nur in Browsern ohne Unterstützung. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero { --h-total: 119vh; }
+    @media (max-width: 767px) { .hero { --h-total: 85vh; } }
+    .hero .hf, .hero .hc, .hero__media img, .hero__shade, .hero__text, .hero__caption, .hero__scroll {
+      animation-timeline: scroll(root block); animation-fill-mode: both; animation-duration: auto;
+    }
+    .hero .hf, .hero .hc, .hero__media img, .hero__shade {
+      animation-timing-function: cubic-bezier(.65, 0, .35, 1); animation-range: 0 calc(var(--h-total) / 1.15);
+    }
+    .hero .hf-t { animation-name: hf-t; } .hero .hf-b { animation-name: hf-b; }
+    .hero .hf-l { animation-name: hf-l; } .hero .hf-r { animation-name: hf-r; }
+    .hero .hc-tl { animation-name: hc-tl; } .hero .hc-tr { animation-name: hc-tr; }
+    .hero .hc-bl { animation-name: hc-bl; } .hero .hc-br { animation-name: hc-br; }
+    .hero__media img { animation-name: h-img; }
+    .hero__shade { animation-name: h-shade; }
+    .hero__text { animation-name: h-text; animation-timing-function: linear; animation-range: 0 calc(var(--h-total) / 2.6); }
+    .hero__caption { animation-name: h-cap; animation-timing-function: linear; animation-range: calc(var(--h-total) * 0.72) calc(var(--h-total) * 0.97); }
+    .hero__scroll { animation-name: h-cue; animation-timing-function: linear; animation-range: 0 calc(var(--h-total) / 8); }
+
+    /* Projekt-/Leistungsseiten: Parallax des Titelbildes */
+    .p-hero img { animation: p-par linear both; animation-timeline: scroll(root block); animation-range: 0 92vh; }
+
+    /* Einleitungstext: Wort für Wort aufhellen */
+    .statement { view-timeline: --st block; }
+    .statement .w {
+      animation: w-on linear both; animation-timeline: --st;
+      animation-range: cover calc(18% + var(--i) * var(--step)) cover calc(18% + (var(--i) + 1) * var(--step));
+    }
+  }
+}
+@keyframes hf-t { from { transform: translate3d(0, calc(-100% + var(--hT, 44vh)), 0); } to { transform: translate3d(0, -100%, 0); } }
+@keyframes hf-b { from { transform: translate3d(0, calc(100% - var(--hB, 6vh)), 0); } to { transform: translate3d(0, 100%, 0); } }
+@keyframes hf-l { from { transform: translate3d(calc(-100% + var(--hX, 9vw)), 0, 0); } to { transform: translate3d(-100%, 0, 0); } }
+@keyframes hf-r { from { transform: translate3d(calc(100% - var(--hX, 9vw)), 0, 0); } to { transform: translate3d(100%, 0, 0); } }
+@keyframes hc-tl { from { transform: translate3d(var(--hX, 9vw), var(--hT, 44vh), 0) scale(1); } to { transform: translate3d(0, 0, 0) scale(0); } }
+@keyframes hc-tr { from { transform: translate3d(calc(-1 * var(--hX, 9vw)), var(--hT, 44vh), 0) scale(1); } to { transform: translate3d(0, 0, 0) scale(0); } }
+@keyframes hc-bl { from { transform: translate3d(var(--hX, 9vw), calc(-1 * var(--hB, 6vh)), 0) scale(1); } to { transform: translate3d(0, 0, 0) scale(0); } }
+@keyframes hc-br { from { transform: translate3d(calc(-1 * var(--hX, 9vw)), calc(-1 * var(--hB, 6vh)), 0) scale(1); } to { transform: translate3d(0, 0, 0) scale(0); } }
+@keyframes h-img { from { transform: translate3d(0, var(--hS, 26vh), 0) scale(1.18); } to { transform: translate3d(0, 0, 0) scale(1); } }
+@keyframes h-shade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes h-text { from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } to { opacity: 0; transform: translate3d(0, -5vh, 0) scale(0.97); } }
+@keyframes h-cap { from { opacity: 0; transform: translate3d(0, 30px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes h-cue { from { opacity: 1; } to { opacity: 0; } }
+@keyframes p-par { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(0, 11vh, 0) scale(1.06); } }
+@keyframes w-on { from { color: rgba(245,245,247,0.16); } to { color: var(--fg); } }
+@keyframes w-on-gold { from { color: rgba(245,245,247,0.16); } to { color: var(--gold); } }
+@supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) { .statement .w.gold { animation-name: w-on-gold; } } }
 
 /* Startseite: Einfliegen + Zoom, an die Scroll-Position gekoppelt */
 @supports (animation-timeline: view()) {

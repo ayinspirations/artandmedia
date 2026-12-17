@@ -99,9 +99,9 @@ def card(p, sizes='(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw', de
 
 def split_words(text, gold_words=()):
     out = []
-    for w in text.split(' '):
+    for i, w in enumerate(text.split(' ')):
         cls = 'w gold' if w.strip('.,–') in gold_words else 'w'
-        out.append(f'<span class="{cls}">{e(w)}</span>')
+        out.append(f'<span class="{cls}" style="--i:{i}">{e(w)}</span>')
     return ' '.join(out)
 
 
@@ -295,7 +295,7 @@ def build_index():
 
 <section class="section">
   <div class="wrap wrap--text">
-    <p class="statement">{split_words(statement, MARKE['statement_gold'])}</p>
+    <p class="statement" style="--step:calc(42% / {len(statement.split(' '))})">{split_words(statement, MARKE['statement_gold'])}</p>
   </div>
 </section>
 

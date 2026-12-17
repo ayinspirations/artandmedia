@@ -4,6 +4,9 @@
   const doc = document.documentElement;
   doc.classList.add('js');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Browser mit CSS Scroll-Driven Animations: Animationen laufen synchron im Scroll-Prozess (CSS),
+  // JavaScript liefert dann nur noch einmalig gemessene Werte.
+  const SDA = window.CSS && CSS.supports('animation-timeline: scroll()');
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -17,6 +20,16 @@
     img.addEventListener('load', done, { once: true });
     img.addEventListener('error', done, { once: true });
   });
+
+  /* ---------- Bilder früh vorladen ---------- */
+  if ('IntersectionObserver' in window) {
+    const pre = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      en.target.loading = 'eager';
+      pre.unobserve(en.target);
+    }), { rootMargin: '150% 0px 150% 0px' });
+    $$('img[loading="lazy"]').forEach(img => pre.observe(img));
+  }
 
   /* ---------- Lade-Animation ---------- */
   requestAnimationFrame(() => document.body.classList.add('is-loaded'));
@@ -107,6 +120,10 @@
       H.B = vh * (mobile ? 0.04 : 0.06);
       H.shift = H.T * 0.6;
       H.last = -1;
+      hero.style.setProperty('--hT', `${Math.round(H.T)}px`);
+      hero.style.setProperty('--hX', `${Math.round(H.X)}px`);
+      hero.style.setProperty('--hB', `${Math.round(H.B)}px`);
+      hero.style.setProperty('--hS', `${Math.round(H.shift)}px`);
     }
     if (pHero) { pHeroTop = pHero.getBoundingClientRect().top + window.scrollY; pHeroH = pHero.offsetHeight; pLast = -1; }
     statements.forEach(st => { st._top = st.getBoundingClientRect().top + window.scrollY; st._h = st.offsetHeight; });
@@ -138,6 +155,7 @@
 
   const scrub = () => {
     const y = window.scrollY, vh = vhStable;
+    if (SDA) return;                       // alles läuft per CSS
     if (H && !reduce && y < H.end) renderHero(y);
     if (pHeroImg && !reduce && y < pHeroTop + pHeroH) {
       const p = clamp((y - pHeroTop) / pHeroH), key = Math.round(p * 1000);
@@ -161,6 +179,7 @@
     requestAnimationFrame(() => { onHeader(); scrub(); ticking = false; });
   };
   window.addEventListener('scroll', onScroll, { passive: true });
+  if (SDA) statements.forEach(st => st._words.forEach(w => w.classList.add('on')));
 
   // Neu messen nur bei echter Größenänderung (Breite oder große Höhenänderung), nicht bei der Adressleiste
   let lastW = document.documentElement.clientWidth, lastH = window.innerHeight, resizeTimer = 0;
