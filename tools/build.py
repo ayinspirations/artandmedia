@@ -463,6 +463,13 @@ def build_projekte():
 
 def build_project(i, p):
     nxt = PROJECTS[(i + 1) % len(PROJECTS)]
+    # Weitere Projekte: die drei mit den meisten gemeinsamen Leistungen (ohne aktuelles und nächstes Projekt)
+    keys = set(p['leistung_keys'])
+    pool = [q for q in PROJECTS if q['slug'] not in (p['slug'], nxt['slug'])]
+    related = sorted(pool, key=lambda q: (-len(keys & set(q['leistung_keys'])), q['kunde'] == 'Verschiedene Kunden',
+                                          (PROJECTS.index(q) - i) % len(PROJECTS)))[:3]
+    main_key = p['leistung_keys'][0]
+    more_cards = '\n'.join(card(q, sizes='(max-width: 767px) 80vw, 33vw', fly=False) for q in related)
     imgs = p['bilder']
     hero = imgs[0]
     # Galerie: Querformate breit/voll im Wechsel, Hochformate paarweise nebeneinander
@@ -511,7 +518,17 @@ def build_project(i, p):
 <section class="p-intro wrap wrap--text">
   <p class="lead" data-reveal>{e(p['text_entwurf'])}</p>
 </section>
-{'<section class="wrap" style="padding-bottom:var(--section)"><div class="gallery">' + ''.join(gal) + '</div></section>' if len(imgs) > 1 else ''}
+{'<section class="wrap" style="padding-bottom:calc(var(--section) * 0.5)"><div class="gallery">' + ''.join(gal) + '</div></section>' if len(imgs) > 1 else ''}
+<section class="more" aria-label="Weitere Projekte">
+  <div class="wrap">
+    <div class="more__head">
+      <div><span class="eyebrow" data-reveal>Weitere Projekte</span>
+      <h2 class="h3" style="margin-top:.75rem" data-reveal>Mehr aus {e(SVC[main_key][1])}</h2></div>
+      <a class="link-arrow" href="projekte.html?leistung={main_key}" data-reveal>Alle anzeigen {ICON_ARROW}</a>
+    </div>
+    <div class="more__row">{more_cards}</div>
+  </div>
+</section>
 <a class="next" href="projekt-{nxt['slug']}.html">
   {media(nxt['cover'], '100vw', '')}
   <span class="next__text"><span class="eyebrow eyebrow--plain">Nächstes Projekt</span><span class="h1">{e(nxt['titel'])}</span><span class="eyebrow eyebrow--gold eyebrow--plain">{e(nxt['kunde'])}</span></span>

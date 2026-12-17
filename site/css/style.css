@@ -548,6 +548,26 @@ ul, ol { padding: 0; list-style: none; }
   .gallery__item--half .media { aspect-ratio: 4 / 3; }
 }
 
+/* Weitere Projekte (Teaser zwischen Galerie und „Nächstes Projekt“) */
+.more { padding-block: clamp(1rem, 3vw, 2.5rem) var(--section); }
+.more__head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: var(--stack-m); padding-top: var(--stack-m); border-top: 1px solid var(--line); }
+.more__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 1.2vw, 1.25rem); }
+.more__row .card { border-radius: calc(var(--radius) * 0.6); overflow: hidden; }
+.more__row .card__media { aspect-ratio: 4 / 3; }
+@media (max-width: 767px) {
+  .more__row {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 80%;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+  }
+  .more__row::-webkit-scrollbar { display: none; }
+  .more__row .card { scroll-snap-align: start; }
+}
+@media (hover: none), (pointer: coarse) {
+  .more__row .card { overflow: visible; border-radius: 0; }
+  .more__row .card__media { border-radius: 12px; }
+  .more__row .card__caption { padding-inline: 0; }
+}
 .next {
   position: relative; display: block; height: 70vh; min-height: 420px; overflow: hidden; isolation: isolate;
 }
