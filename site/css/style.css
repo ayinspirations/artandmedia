@@ -273,13 +273,15 @@ ul, ol { padding: 0; list-style: none; }
 .hero__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .hero__text {
   position: absolute; inset: 0 0 auto 0; z-index: 2;
-  padding-top: calc(var(--header-h) + clamp(2rem, 7vh, 6rem));
+  padding-top: calc(var(--header-h) + clamp(1.25rem, 6vh, 6rem));
   text-align: center;
   opacity: calc(1 - var(--p) * 2.6);
   transform: translateY(calc(var(--p) * -12vh)) scale(calc(1 - var(--p) * 0.08));
   will-change: transform, opacity;
 }
-.hero__text .eyebrow { justify-content: center; margin-bottom: clamp(1rem, 2.5vh, 1.75rem); }
+.hero__text .eyebrow { justify-content: center; margin-bottom: clamp(0.75rem, 2.5vh, 1.75rem); }
+/* Headline richtet sich auch nach der Fensterhöhe – auf niedrigen Bildschirmen bleibt Platz für die Bildkarte */
+.hero__title { font-size: min(var(--fs-display), 12.5vh); }
 .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 .line > span { display: inline-block; }
 .hero__media {
@@ -293,7 +295,8 @@ ul, ol { padding: 0; list-style: none; }
   transform: translateY(calc((1 - var(--e)) * var(--shift, 0px))) scale(calc(1.18 - var(--e) * 0.18));
   transform-origin: 50% 60%; will-change: transform;
 }
-/* Motiv mit Logo im oberen Bilddrittel: beim Start in die Karte schieben, am Ende mittig */
+/* Motiv mit Logo im oberen Bilddrittel: beim Start in die Karte schieben, am Ende mittig.
+   --t und --shift setzt main.js passend zur gemessenen Texthöhe. */
 .hero--logo-top { --shift: 27vh; }
 .hero--logo-top .hero__media img { object-position: 50% 30%; transform-origin: 50% 40%; }
 @media (max-width: 767px) { .hero--logo-top .hero__media img { object-position: 40% 30%; } }

@@ -95,6 +95,22 @@
     });
   };
 
+  /* Hero: Bildkarte startet immer unterhalb der Headline (gemessen, nicht geschätzt) */
+  const heroText = hero && $('.hero__text', hero);
+  const heroMedia = hero && $('.hero__media', hero);
+  const layoutHero = () => {
+    if (!hero || reduce) return;
+    const vh = window.innerHeight;
+    const gap = Math.min(40, Math.max(18, vh * 0.03));
+    const top = Math.min(heroText.offsetHeight + gap, vh * 0.72);
+    heroMedia.style.setProperty('--t', `${Math.round(top)}px`);
+    hero.style.setProperty('--shift', `${Math.round(top * 0.6)}px`);
+  };
+  layoutHero();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutHero);
+  window.addEventListener('load', layoutHero);
+  window.addEventListener('resize', layoutHero, { passive: true });
+
   let ticking = false;
   const onScroll = () => {
     if (ticking) return;
