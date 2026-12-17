@@ -85,7 +85,7 @@ def full_src(rel):
     return f"img/{m['name']}-{m['sizes'][-1]}.webp"
 
 
-def card(p, sizes='(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw', delay=0, fly=False):
+def card(p, sizes='(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw', delay=0, fly=True):
     keys = ' '.join(p['leistung_keys'])
     tags = ' · '.join(SVC[k][2] for k in p['leistung_keys'])
     alt = f"{p['kunde']} – {p['titel']}"
@@ -487,7 +487,7 @@ def build_project(i, p):
             sizes = {'half': '(max-width: 767px) 100vw, 50vw', 'narrow': '(max-width: 767px) 85vw, 50vw'}.get(kind, '(max-width: 767px) 100vw, 85vw')
             alt = f"{p['kunde']} – {p['titel']}, Bild {j+2}"
             ar = f"--ar:{m['w']} / {m['h']}"
-            gal.append(f'<figure class="{cls}" role="button" tabindex="0" aria-label="Bild vergrößern" data-full="{full_src(rel)}" data-reveal="media" style="--d:{n * 120}">'
+            gal.append(f'<figure class="{cls} fly" role="button" tabindex="0" aria-label="Bild vergrößern" data-full="{full_src(rel)}" data-reveal="media" style="--d:{n * 120}">'
                        f'{media(rel, sizes, alt, style=ar)}</figure>')
             j += 1
     # Lightbox enthält auch das Hero-Bild nicht – bewusst: Galerie = Detailbilder
