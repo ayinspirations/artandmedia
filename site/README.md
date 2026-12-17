@@ -36,7 +36,7 @@ Projektdaten pflegen in `content/projekte/projekte.json` (Kunde, Titel, Leistung
 - Schrift Inter Tight selbst gehostet (keine Verbindung zu Google → DSGVO)
 
 ## Offene Punkte vor Livegang
-- Markenpositionierung (content/marke.json): Spannung zwischen „diskret im Hintergrund“ und genannten Endkunden (Laufband, Projektnamen) mit Kunden klären
+- Entschieden: Endkunden-Namen (Laufband, Projekte) bleiben trotz „diskret im Hintergrund“ sichtbar
 - Projektnamen und Texte sind Arbeitstitel → Bestätigung / Freigabe der Kundennamen
 - Neue Leistungstexte (content/leistungen.json: intro, liefern) sind Entwürfe → vom Kunden bestätigen
 - Vorschaubild beim Teilen: site/og-image.png (Logo). Beim Vercel-Deploy setzt tools/og-base.mjs die absolute Adresse; für die echte Domain in Vercel SITE_URL=https://artand.media setzen
