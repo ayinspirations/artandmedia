@@ -114,7 +114,7 @@ def nav(active):
     def a(href, label, key):
         cur = ' aria-current="page"' if key == active else ''
         return f'<a class="nav__link" href="{href}"{cur}>{label}</a>'
-    panel = ''.join(f'<a href="{s[3]}">{e(s[1])}<span>{i:02d}</span></a>' for i, s in enumerate(SERVICES, 1))
+    panel = ''.join(f'<a href="{s[3]}">{e(s[1])}</a>' for s in SERVICES)
     lcur = ' aria-current="page"' if active == 'leistungen' else ''
     return f'''<header class="header{' is-solid' if active in ('legal',) else ''}">
   <div class="wrap header__inner">
@@ -376,7 +376,7 @@ def build_agenturen():
     punkte = ''.join(f'<li data-reveal style="--d:{(i % 2) * 70}">{e(x)}</li>' for i, x in enumerate(MARKE['partner_punkte']))
     ziel = ''.join(f'<li data-reveal style="--d:{i * 50}">{e(z)}</li>' for i, z in enumerate(MARKE['zielgruppen']))
     mt = MARKE['markentext']
-    leist = ''.join(f'<a href="{s[3]}"><span>{i:02d}</span><strong>{e(s[1])}</strong></a>' for i, s in enumerate(SERVICES, 1))
+    leist = ''.join(f'<li data-reveal style="--d:{(i % 2) * 70}"><a href="{s[3]}">{e(s[1])}{ICON_ARROW}</a></li>' for i, s in enumerate(SERVICES))
     body = f'''
 <section class="p-hero p-hero--service p-hero--spot">
   {media(rel, '100vw', 'Bühne einer Konferenz, umgesetzt von ART AND MEDIA', eager=True)}
@@ -419,7 +419,7 @@ def build_agenturen():
 </section>
 <section class="section--tight wrap" style="padding-top:0">
   <span class="eyebrow" data-reveal style="margin-bottom:var(--stack-m)">Was wir für Sie umsetzen</span>
-  <nav class="l-nav" data-reveal aria-label="Leistungen">{leist}</nav>
+  <nav aria-label="Leistungen"><ul class="deliver link-list">{leist}</ul></nav>
 </section>
 {cta()}
 '''
@@ -548,8 +548,8 @@ def build_leistung(svc):
     projs = [p for p in PROJECTS if key in p['leistung_keys']]
     cards = '\n'.join(card(p, delay=(i % 3) * 90) for i, p in enumerate(projs))
     first, rest = text[0], text[1:]
-    others = ''.join(f'<a href="{s[3]}"><span>{i:02d}</span><strong>{e(s[1])}</strong></a>'
-                     for i, s in enumerate(SERVICES, 1) if s[0] != key)
+    others = ''.join(f'<li data-reveal style="--d:{(i % 2) * 70}"><a href="{s[3]}">{e(s[1])}{ICON_ARROW}</a></li>'
+                     for i, s in enumerate(x for x in SERVICES if x[0] != key))
     body = f'''
 <section class="p-hero p-hero--service">
   {media(rel, '100vw', label, eager=True)}
@@ -585,7 +585,7 @@ def build_leistung(svc):
 </section>
 <section class="section--tight wrap">
   <span class="eyebrow" data-reveal style="margin-bottom:var(--stack-m)">Weitere Leistungen</span>
-  <nav class="l-nav" data-reveal aria-label="Weitere Leistungen">{others}</nav>
+  <nav aria-label="Weitere Leistungen"><ul class="deliver link-list">{others}</ul></nav>
 </section>
 {cta()}
 '''
