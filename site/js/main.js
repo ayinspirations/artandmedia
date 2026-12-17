@@ -246,46 +246,133 @@
     apply(chips.some(c => c.dataset.key === initial) ? initial : 'alle', false);
   }
 
-  /* ---------- Lightbox ---------- */
+  /* ---------- Lightbox ----------
+     Flüssig: Öffnen/Schließen als Zoom aus dem angeklickten Bild (nur transform/opacity),
+     sofort mit dem bereits geladenen Vorschaubild, hochauflösendes Bild erst nach decode().
+     Wischen folgt dem Finger; nach unten ziehen schließt. */
   const items = $$('.gallery__item');
   if (items.length) {
     const lb = $('.lb');
+    const bg = $('.lb__bg', lb);
     const img = $('.lb__img', lb);
     const cnt = $('.lb__count', lb);
-    let idx = 0, lastFocus = null;
-    const show = (i, instant) => {
-      idx = (i + items.length) % items.length;
-      const src = items[idx].dataset.full, alt = $('img', items[idx]).alt;
-      const swap = () => { img.src = src; img.alt = alt; cnt.textContent = `${idx + 1} / ${items.length}`; };
-      if (instant) { swap(); return; }
-      img.classList.add('is-swapping');
-      setTimeout(() => { swap(); img.onload = () => img.classList.remove('is-swapping'); if (img.complete) img.classList.remove('is-swapping'); }, 180);
-      [idx + 1, idx - 1].forEach(k => { const it = items[(k + items.length) % items.length]; new Image().src = it.dataset.full; });
+    const EASE = 'cubic-bezier(.22,1,.36,1)';
+    let idx = 0, lastFocus = null, isOpen = false, busy = false;
+
+    const thumbOf = i => $('img', items[i]);
+    const setHiRes = i => {
+      const t = thumbOf(i), hi = new Image();
+      hi.sizes = '100vw'; hi.srcset = t.srcset; hi.src = items[i].dataset.full;
+      const apply = () => { if (idx === i && isOpen) { img.srcset = hi.srcset; img.sizes = '100vw'; } };
+      (hi.decode ? hi.decode() : Promise.resolve()).then(apply, apply);
     };
-    const open = i => { lastFocus = document.activeElement; show(i, true); lb.classList.add('is-open'); lb.inert = false; document.body.style.overflow = 'hidden'; $('.lb__close', lb).focus(); };
-    const close = () => { lb.classList.remove('is-open'); lb.inert = true; document.body.style.overflow = ''; lastFocus && lastFocus.focus(); };
+    const preloadNeighbours = () => [idx + 1, idx - 1].forEach(k => {
+      const t = thumbOf((k + items.length) % items.length); const n = new Image(); n.sizes = '100vw'; n.srcset = t.srcset;
+    });
+    const fill = i => {
+      idx = (i + items.length) % items.length;
+      const t = thumbOf(idx);
+      img.removeAttribute('srcset');
+      img.src = t.currentSrc || t.src;          // sofort: schon geladenes Vorschaubild
+      img.alt = t.alt;
+      cnt.textContent = `${idx + 1} / ${items.length}`;
+      setHiRes(idx);
+      preloadNeighbours();
+    };
+    // Transformation, die das Lightbox-Bild auf das Vorschaubild legt
+    const fromThumb = i => {
+      const a = thumbOf(i).getBoundingClientRect(), b = img.getBoundingClientRect();
+      if (!b.width || !a.width) return 'scale(0.9)';
+      const s = Math.min(a.width / b.width, a.height / b.height);
+      const dx = (a.left + a.width / 2) - (b.left + b.width / 2), dy = (a.top + a.height / 2) - (b.top + b.height / 2);
+      return `translate3d(${dx}px, ${dy}px, 0) scale(${s})`;
+    };
+    const anim = (el, frames, ms) => el.animate(frames, { duration: reduce ? 1 : ms, easing: EASE, fill: 'forwards' }).finished.catch(() => {});
+
+    const open = i => {
+      if (isOpen) return;
+      lastFocus = document.activeElement; isOpen = true;
+      fill(i);
+      lb.classList.add('is-open'); lb.inert = false; document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        const start = fromThumb(idx);
+        anim(img, [{ transform: start, opacity: 0.6 }, { transform: 'none', opacity: 1 }], 520);
+        anim(bg, [{ opacity: 0 }, { opacity: 1 }], 420);
+        $('.lb__close', lb).focus({ preventScroll: true });
+      });
+    };
+    const close = async () => {
+      if (!isOpen || busy) return;
+      busy = true;
+      const end = fromThumb(idx);
+      lb.classList.add('is-closing');
+      await Promise.all([
+        anim(img, [{ transform: getComputedStyle(img).transform === 'none' ? 'none' : getComputedStyle(img).transform, opacity: 1 }, { transform: end, opacity: 0.4 }], 420),
+        anim(bg, [{ opacity: getComputedStyle(bg).opacity }, { opacity: 0 }], 380)
+      ]);
+      lb.classList.remove('is-open', 'is-closing'); lb.inert = true; document.body.style.overflow = '';
+      img.getAnimations().forEach(a => a.cancel()); bg.getAnimations().forEach(a => a.cancel());
+      isOpen = false; busy = false;
+      lastFocus && lastFocus.focus({ preventScroll: true });
+    };
+    const go = async (dir, fromX = 0) => {
+      if (busy) return;
+      busy = true;
+      const w = window.innerWidth;
+      await anim(img, [{ transform: `translate3d(${fromX}px,0,0)`, opacity: 1 }, { transform: `translate3d(${-dir * w * 0.35}px,0,0)`, opacity: 0 }], 220);
+      fill(idx + dir);
+      await anim(img, [{ transform: `translate3d(${dir * w * 0.35}px,0,0)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 380);
+      busy = false;
+    };
+
     lb.inert = true;
     items.forEach((it, i) => {
       it.addEventListener('click', () => open(i));
       it.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } });
     });
     $('.lb__close', lb).addEventListener('click', close);
-    $('.lb__prev', lb).addEventListener('click', () => show(idx - 1));
-    $('.lb__next', lb).addEventListener('click', () => show(idx + 1));
-    lb.addEventListener('click', e => { if (e.target === lb) close(); });
+    $('.lb__prev', lb).addEventListener('click', () => go(-1));
+    $('.lb__next', lb).addEventListener('click', () => go(1));
     document.addEventListener('keydown', e => {
-      if (!lb.classList.contains('is-open')) return;
+      if (!isOpen) return;
       if (e.key === 'Escape') close();
-      if (e.key === 'ArrowRight') show(idx + 1);
-      if (e.key === 'ArrowLeft') show(idx - 1);
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
     });
-    let sx = 0, sy = 0;
-    lb.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
-    lb.addEventListener('pointerup', e => {
-      const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(idx + (dx < 0 ? 1 : -1));
-      else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) close();
+
+    // Ziehen: Bild folgt dem Finger
+    let sx = 0, sy = 0, dx = 0, dy = 0, drag = false, axis = '';
+    lb.addEventListener('pointerdown', e => {
+      if (e.target.closest('.lb__btn') || busy) return;
+      drag = true; axis = ''; sx = e.clientX; sy = e.clientY; dx = dy = 0;
+      img.getAnimations().forEach(a => { a.commitStyles && a.commitStyles(); a.cancel(); });
     });
+    lb.addEventListener('pointermove', e => {
+      if (!drag) return;
+      dx = e.clientX - sx; dy = e.clientY - sy;
+      if (!axis && Math.hypot(dx, dy) > 8) axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (axis === 'x') img.style.transform = `translate3d(${dx}px,0,0)`;
+      if (axis === 'y' && dy > 0) {
+        img.style.transform = `translate3d(${dx * 0.3}px,${dy}px,0) scale(${1 - Math.min(dy, 400) / 1600})`;
+        bg.style.opacity = 1 - Math.min(dy, 400) / 500;
+      }
+    });
+    const endDrag = e => {
+      if (!drag) return;
+      drag = false;
+      if (axis === 'x' && Math.abs(dx) > 60) { img.style.transform = ''; go(dx < 0 ? 1 : -1, dx); }
+      else if (axis === 'y' && dy > 110) { close().then(() => { img.style.transform = ''; bg.style.opacity = ''; }); }
+      else if (axis) {
+        const from = img.style.transform; img.style.transform = ''; const fromBg = bg.style.opacity || 1; bg.style.opacity = '';
+        anim(img, [{ transform: from }, { transform: 'none' }], 320); anim(bg, [{ opacity: fromBg }, { opacity: 1 }], 320);
+      } else if (!axis) {
+        // einfacher Tipp neben das Bild schließt
+        if (e && e.target === bg) close();
+      }
+      axis = '';
+    };
+    lb.addEventListener('pointerup', endDrag);
+    lb.addEventListener('pointercancel', endDrag);
   }
 
   /* ---------- Kontaktformular (Prototyp: nur Validierung) ---------- */
@@ -314,10 +401,4 @@
     });
   }
 
-  /* ---------- View Transition: nur das angeklickte Bild morpht ---------- */
-  $$('a[data-vt]').forEach(a => a.addEventListener('click', () => {
-    const m = $('img', a);
-    if (m) m.style.viewTransitionName = 'project-media';
-  }));
-  window.addEventListener('pageshow', () => $$('a[data-vt] img').forEach(m => { m.style.viewTransitionName = ''; }));
 })();

@@ -85,11 +85,11 @@ def full_src(rel):
     return f"img/{m['name']}-{m['sizes'][-1]}.webp"
 
 
-def card(p, sizes='(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw', delay=0):
+def card(p, sizes='(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw', delay=0, fly=False):
     keys = ' '.join(p['leistung_keys'])
     tags = ' · '.join(SVC[k][2] for k in p['leistung_keys'])
     alt = f"{p['kunde']} – {p['titel']}"
-    return f'''<a class="card" href="projekt-{p['slug']}.html" data-l="{keys}" data-vt data-reveal style="--d:{delay}">
+    return f'''<a class="card{' fly' if fly else ''}" href="projekt-{p['slug']}.html" data-l="{keys}" data-reveal style="--d:{delay}">
   <figure class="card__media media" style="--c:{manifest[p['cover']]['color']}">{img_tag(p['cover'], sizes, alt)}</figure>
   <div class="card__overlay" aria-hidden="true"><span class="card__client">{e(p['kunde'])}</span><span class="card__title">{e(p['titel'])}</span></div>
   <span class="card__tags" aria-hidden="true">{e(tags)}</span>
@@ -250,13 +250,13 @@ def build_index():
     hero_rel = BY_SLUG['amg-petronas-f1']['bilder'][0]
     featured = ['amg-petronas-f1', 'mercedes-trophy', 'hugo-rb', 'mercedes-amg-affalterbach', 'mercedes-winterwelt',
                 'hugo-boss-awards', 'mercedes-claims', 'westwing', 'tegut']
-    cards = '\n'.join(card(BY_SLUG[s], delay=(i % 3) * 90) for i, s in enumerate(featured))
+    cards = '\n'.join(card(BY_SLUG[s], delay=(i % 3) * 90, fly=True) for i, s in enumerate(featured))
 
     svc_items, svc_frames = [], []
     for i, (key, label, short, href, md, (pslug, pidx)) in enumerate(SERVICES):
         rel = BY_SLUG[pslug]['bilder'][pidx]
         svc_items.append(f'''<div class="svc__item">
-      {media(rel, '(max-width: 899px) 100vw, 1px', label, cls='svc__img-inline')}
+      {media(rel, '(max-width: 899px) 100vw, 1px', label, cls='svc__img-inline fly')}
       <span class="svc__num">{i+1:02d}</span>
       <h3 class="h2">{e(label)}</h3>
       <p>{e(TEASER[key])}</p>
@@ -268,12 +268,6 @@ def build_index():
                'EDEKA', 'Bosch', 'Global Rent-a-Car', 'MercedesTrophy']
     marquee = ''.join(f'<span>{e(c)}</span>' for c in clients * 2)
 
-    steps = [('Idee', 'Ihre Idee oder unser Impuls – wir denken mit, bringen neue Perspektiven ein und entwickeln die beste Lösung.'),
-             ('Planung', 'Konzepte weiterdenken, Materialien wählen, technische Herausforderungen lösen – abgestimmt mit Ihnen und Ihrem Kunden.'),
-             ('Produktion', 'Wir sind Hersteller und Dienstleister: Standbau, Möbel, Schilder, Schriften, Drucke und Lichtwerbung.'),
-             ('Montage', 'Fach- und termingerecht vor Ort – an Fassade, im Store, auf der Messe oder im Gebäude.')]
-    steps_html = ''.join(f'<div class="step" data-reveal style="--d:{i*90}"><span class="step__n">{i+1:02d}</span><h3 class="h3">{t}</h3><p>{d}</p></div>'
-                         for i, (t, d) in enumerate(steps))
 
     statement = MARKE['statement']
     komp = ''.join(f'<div class="komp__item" data-reveal style="--d:{i*110}"><span class="svc__num">{i+1:02d}</span><h3 class="h3">{e(k["titel"])}</h3><p>{e(k["text"])}</p></div>'
@@ -305,15 +299,6 @@ def build_index():
   </div>
 </section>
 
-<section class="section--tight" style="padding-top:0" aria-label="Kompetenzen">
-  <div class="wrap">
-    <div class="section-head"><div class="section-head__text">
-      <span class="eyebrow" data-reveal>Was uns ausmacht</span>
-      <h2 class="h2" data-split>{lines(e(MARKE['claim']))}</h2>
-    </div></div>
-    <div class="komp">{komp}</div>
-  </div>
-</section>
 
 <section class="section--tight" id="projekte" style="padding-top:0">
   <div class="wrap section-head">
@@ -323,7 +308,7 @@ def build_index():
     </div>
     <a class="link-arrow" href="projekte.html" data-reveal>Alle {len(PROJECTS)} Projekte {ICON_ARROW}</a>
   </div>
-  <div class="grid">
+  <div class="grid grid--fly">
 {cards}
   </div>
 </section>
@@ -359,13 +344,13 @@ def build_index():
   </div>
 </section>
 
-<section class="section">
+<section class="section" aria-label="Kompetenzen">
   <div class="wrap">
     <div class="section-head"><div class="section-head__text">
-      <span class="eyebrow" data-reveal>So arbeiten wir</span>
-      <h2 class="h2" data-split>{lines('Vier Schritte.', 'Ein Ansprechpartner.')}</h2>
+      <span class="eyebrow" data-reveal>Was uns ausmacht</span>
+      <h2 class="h2" data-split>{lines(e(MARKE['claim']))}</h2>
     </div></div>
-    <div class="steps">{steps_html}</div>
+    <div class="komp">{komp}</div>
   </div>
 </section>
 
@@ -509,7 +494,7 @@ def build_project(i, p):
     leistungen = ', '.join(f'<a href="{SVC[k][3]}">{e(SVC[k][1])}</a>' for k in p['leistung_keys'])
     body = f'''
 <section class="p-hero">
-  {media(hero, '100vw', f"{p['kunde']} – {p['titel']}", eager=True, img_extra='style="view-transition-name:project-media"')}
+  {media(hero, '100vw', f"{p['kunde']} – {p['titel']}", eager=True)}
   <div class="p-hero__text wrap">
     <span class="eyebrow eyebrow--gold">{e(p['kunde'])}</span>
     <h1 class="h1" data-split>{lines(e(p['titel']).replace(' – ', '\u00a0– '))}</h1>
@@ -527,14 +512,15 @@ def build_project(i, p):
   <p class="lead" data-reveal>{e(p['text_entwurf'])}</p>
 </section>
 {'<section class="wrap" style="padding-bottom:var(--section)"><div class="gallery">' + ''.join(gal) + '</div></section>' if len(imgs) > 1 else ''}
-<a class="next" href="projekt-{nxt['slug']}.html" data-vt>
+<a class="next" href="projekt-{nxt['slug']}.html">
   {media(nxt['cover'], '100vw', '')}
   <span class="next__text"><span class="eyebrow eyebrow--plain">Nächstes Projekt</span><span class="h1">{e(nxt['titel'])}</span><span class="eyebrow eyebrow--gold eyebrow--plain">{e(nxt['kunde'])}</span></span>
 </a>
 <div class="wrap" style="padding-block:var(--stack-l);text-align:center"><a class="link-arrow" href="projekte.html">Alle Projekte {ICON_ARROW}</a></div>
 
 <div class="lb" role="dialog" aria-modal="true" aria-label="Bildansicht">
-  <img class="lb__img" alt="">
+  <div class="lb__bg"></div>
+  <img class="lb__img" alt="" decoding="async">
   <button class="lb__btn lb__close" type="button" aria-label="Schließen"><svg viewBox="0 0 16 16" fill="none"><path d="m3 3 10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   <button class="lb__btn lb__prev" type="button" aria-label="Vorheriges Bild"><svg viewBox="0 0 16 16" fill="none"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="lb__btn lb__next" type="button" aria-label="Nächstes Bild"><svg viewBox="0 0 16 16" fill="none"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
