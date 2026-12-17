@@ -271,8 +271,6 @@ def build_index():
 
 
     statement = MARKE['statement']
-    komp = ''.join(f'<div class="komp__item" data-reveal style="--d:{i*110}"><span class="svc__num">{i+1:02d}</span><h3 class="h3">{e(k["titel"])}</h3><p>{e(k["text"])}</p></div>'
-                   for i, k in enumerate(MARKE['kompetenzen']))
     punkte = ''.join(f'<li data-reveal style="--d:{(i % 2) * 70}">{e(x)}</li>' for i, x in enumerate(MARKE['partner_punkte']))
     ziel = ''.join(f'<li data-reveal style="--d:{i * 50}">{e(z)}</li>' for i, z in enumerate(MARKE['zielgruppen']))
 
@@ -342,16 +340,6 @@ def build_index():
       <div class="svc__list">{''.join(svc_items)}</div>
       <div class="svc__stage" aria-hidden="true">{''.join(svc_frames)}</div>
     </div>
-  </div>
-</section>
-
-<section class="section" aria-label="Kompetenzen">
-  <div class="wrap">
-    <div class="section-head"><div class="section-head__text">
-      <span class="eyebrow" data-reveal>Was uns ausmacht</span>
-      <h2 class="h2" data-split>{lines(e(MARKE['claim']))}</h2>
-    </div></div>
-    <div class="komp">{komp}</div>
   </div>
 </section>
 
