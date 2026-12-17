@@ -213,7 +213,7 @@ def page(filename, title, desc, body, active='', og_img=None, preload=None):
 <link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 {preload_tag(preload) if preload else ''}
 <link rel="stylesheet" href="css/style.css?v={CSS_V}">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');if('scrollRestoration' in history)history.scrollRestoration='manual';if(!location.hash)window.scrollTo(0,0)</script>
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -285,8 +285,12 @@ def build_index():
     <div class="hero__shade" aria-hidden="true"></div>
     <div class="hero__media">{media(hero_rel, '100vw', 'Leuchtende 3D-Logos von Mercedes-Benz und Mercedes-AMG PETRONAS Formula One Team an einer Gebäudefassade', eager=True)}</div>
     <div class="hero__caption wrap">
-      <div class="hero__claim"><p class="h3">{e(MARKE['unterzeile'])}</p><p class="muted">Messebau · Storegestaltung · Möbelbau · Werbetechnik</p></div>
-      <a class="btn btn--ghost" href="agenturen.html">Für Agenturen</a>
+      <p class="hero__claim-title">{e(MARKE['unterzeile'])}</p>
+      <p class="hero__claim-sub">Messebau · Storegestaltung · Möbelbau · Werbetechnik</p>
+      <div class="hero__cta">
+        <a class="btn btn--light" href="kontakt.html#anfrage">Projekt anfragen</a>
+        <a class="hero__link" href="agenturen.html">Für Agenturen <span aria-hidden="true">›</span></a>
+      </div>
     </div>
     <span class="hero__scroll" aria-hidden="true"></span>
   </div>

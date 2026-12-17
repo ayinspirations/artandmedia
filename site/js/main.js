@@ -22,6 +22,13 @@
     img.addEventListener('error', done, { once: true });
   });
 
+  /* ---------- Beim Neuladen immer oben starten (außer bei Sprungzielen wie #anfrage) ---------- */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (!location.hash) {
+    window.scrollTo(0, 0);
+    window.addEventListener('pageshow', e => { if (!e.persisted) window.scrollTo(0, 0); });
+  }
+
   /* ---------- Bilder früh vorladen ---------- */
   if ('IntersectionObserver' in window) {
     const pre = new IntersectionObserver(entries => entries.forEach(en => {
@@ -186,6 +193,7 @@
     H.text.style.opacity = clamp(1 - p * 2.6);
     H.text.style.transform = `translate3d(0, ${-p * vhStable * 0.12}px, 0) scale(${1 - p * 0.08})`;
     H.caption.style.opacity = clamp((p - 0.72) * 4);
+    H.caption.style.visibility = p > 0.72 ? 'visible' : 'hidden';
     H.caption.style.transform = `translate3d(0, ${(1 - p) * 30}px, 0)`;
     if (H.cue) H.cue.style.opacity = clamp(1 - p * 8);
   };
