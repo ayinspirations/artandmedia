@@ -58,12 +58,10 @@ ICON_ARROW = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
 ICON_EXT = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 11 11 5m-5 0h5v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ICON_CHEV = '<svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="m2 3.5 3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
-LOGO_MARK = ('<svg class="logo__mark" viewBox="0 0 40 40" aria-hidden="true">'
-             '<circle cx="20" cy="20" r="20" fill="#f5f5f7"/>'
-             '<path d="M12.2 30 20 9.5 27.8 30" fill="none" stroke="#0b0b0c" stroke-width="2.6" stroke-linejoin="round"/>'
-             '<path d="M19.4 23.2h6" stroke="#0b0b0c" stroke-width="2.4"/></svg>')
-LOGO = (f'<a class="logo" href="index.html" aria-label="ART AND MEDIA – Startseite">{LOGO_MARK}'
-        '<span class="logo__word"><b>A</b>RT <small>AND</small> <b>M</b>EDIA</span></a>')
+# Logos aus den Original-Vektordaten (erzeugt von tools/logos.py aus upload/logos/*.pdf)
+BRAND = json.load(open(os.path.join(SITE, 'brand', 'inline.json')))
+LOGO_MARK = BRAND['mark']
+LOGO = (f'<a class="logo" href="index.html" aria-label="ART AND MEDIA – Startseite">{LOGO_MARK}{BRAND["word"]}</a>')
 
 
 def img_tag(rel, sizes='100vw', alt='', eager=False, extra=''):
@@ -165,7 +163,7 @@ def footer():
       <div class="footer__col"><h3>Mehr</h3><a href="projekte.html">Projekte</a><a href="kontakt.html">Kontakt</a>
         <a href="https://artandmedia.shop" target="_blank" rel="noopener">Shop ↗</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div>
     </div>
-    <div class="footer__word" aria-hidden="true"><b>A</b>RT <small>AND</small> <b>M</b>EDIA</div>
+    <div class="footer__word" aria-hidden="true">{BRAND["word_full"]}</div>
     <div class="footer__bottom"><span>2000 – 2026 Copyright © ART AND MEDIA, alle Rechte vorbehalten.</span>
       <nav aria-label="Rechtliches"><a href="sortierung.html">Bildsortierung (Prototyp)</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></div>
   </div>
@@ -198,6 +196,7 @@ def page(filename, title, desc, body, active='', og_img=None):
 <meta property="og:site_name" content="ART AND MEDIA">
 <meta property="og:locale" content="de_DE">
 {og}
+<link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -581,13 +580,6 @@ def build_legal():
         page(fn, f'{title} – ART AND MEDIA', f'{title} von ART AND MEDIA.', body)
 
 
-def build_favicon():
-    open(os.path.join(SITE, 'favicon.svg'), 'w').write(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#0b0b0c"/>'
-        '<path d="M12.2 30 20 9.5 27.8 30" fill="none" stroke="#f5f5f7" stroke-width="2.6" stroke-linejoin="round"/>'
-        '<path d="M19.4 23.2h6" stroke="#bfac83" stroke-width="2.4"/></svg>')
-
-
 def build_sortierung():
     badge = {'hoch': ('#30d158', 'sicher'), 'mittel': ('#ffd60a', 'wahrscheinlich'), 'niedrig': ('#ff9f0a', 'unsicher')}
     blocks = []
@@ -646,7 +638,6 @@ def build_404():
 
 if __name__ == '__main__':
     print('Baue site/ …')
-    build_favicon()
     build_index()
     build_projekte()
     for i, p in enumerate(PROJECTS):

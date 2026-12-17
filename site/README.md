@@ -43,4 +43,4 @@ Projektdaten pflegen in `content/projekte/projekte.json` (Kunde, Titel, Leistung
 - Fakten „26 Jahre“ (aus „2000 – 2026 Copyright“ abgeleitet) bestätigen
 - Kontaktformular braucht Versand (z. B. PHP-Mailer beim Hoster oder Formular-Dienst)
 - Impressum und Datenschutz rechtlich aktualisieren
-- Logo als Vektordatei (SVG) vom Kunden; derzeit nachgebaut
+- Logos: Original-PDFs in upload/logos → python3 tools/logos.py erzeugt SVGs (site/brand), Favicons und Vorschaubild

@@ -183,11 +183,10 @@ ul, ol { padding: 0; list-style: none; }
 .header.is-hidden { transform: translateY(-100%); }
 .header__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
 
-.logo { display: inline-flex; align-items: center; gap: 0.7rem; color: var(--fg); flex-shrink: 0; }
-.logo__mark { width: 30px; height: 30px; }
-.logo__word { font-size: 0.95rem; font-weight: 500; letter-spacing: 0.14em; white-space: nowrap; }
-.logo__word b { font-weight: 500; color: var(--gold); }
-.logo__word small { font-size: 0.72em; letter-spacing: 0.1em; }
+.logo { display: inline-flex; align-items: center; gap: 0.75rem; color: var(--fg); flex-shrink: 0; --logo-gold: #bfb290; --mark-inner: var(--bg); }
+.logo__mark { width: 32px; height: 32px; flex-shrink: 0; }
+.logo__word { height: 15px; width: auto; }
+@media (max-width: 767px) { .logo__mark { width: 30px; height: 30px; } .logo__word { height: 13px; } }
 
 .nav { display: flex; align-items: center; gap: clamp(1rem, 2vw, 2.25rem); }
 .nav__link {
@@ -650,12 +649,8 @@ ul, ol { padding: 0; list-style: none; }
 .footer__col a:hover { color: var(--gold); }
 @media (max-width: 899px) { .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.5rem; } }
 @media (max-width: 479px) { .footer__grid { grid-template-columns: 1fr; } }
-.footer__word {
-  margin-top: var(--stack-l); font-size: calc((min(100vw, var(--max) + var(--gutter) * 2) - var(--gutter) * 2) / 5.9); font-weight: 600; letter-spacing: -0.055em; line-height: 0.8;
-  white-space: nowrap; color: var(--fg); user-select: none;
-}
-.footer__word b { font-weight: 600; color: var(--gold); }
-.footer__word small { font-size: 0.5em; letter-spacing: -0.03em; }
+.footer__word { margin-top: var(--stack-l); color: var(--fg); --logo-gold: #bfb290; user-select: none; }
+.footer__logo { display: block; width: 100%; height: auto; }
 .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: var(--stack-m); padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--muted); }
 .footer__bottom nav { display: flex; gap: 1.25rem; }
 .footer__bottom a:hover { color: var(--fg); }
