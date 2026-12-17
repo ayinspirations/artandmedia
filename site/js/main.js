@@ -56,18 +56,20 @@
       return Promise.race([decoded, new Promise(r => setTimeout(r, 1500))]);
     };
     const show = (el, delay) => { el.style.setProperty('--fd', `${delay}ms`); requestAnimationFrame(() => el.classList.add('is-shown')); };
+    window.__flyNow = el => { if (el.classList.contains('is-shown') || el._flyQueued) return; el._flyQueued = true; ready(el).then(() => show(el, 0)); };
     if (reduce || !('IntersectionObserver' in window)) flies.forEach(el => el.classList.add('is-shown'));
     else {
       // Bilder schon vorab laden, Animation erst beim Sichtbarwerden
       const pre = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { ready(en.target); pre.unobserve(en.target); } }), { rootMargin: '150% 0px 150% 0px' });
       const io = new IntersectionObserver(es => {
-        const vis = es.filter(en => en.isIntersecting).sort((a, b) => (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left));
+        const vis = es.filter(en => en.isIntersecting || en.boundingClientRect.bottom <= 0).sort((a, b) => (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left));
         let row = null, k = 0;
         vis.forEach(en => {
           io.unobserve(en.target);
           const top = Math.round(en.boundingClientRect.top / 40);
           k = row === top ? k + 1 : 0; row = top;
           const delay = Math.min(k, 3) * 120;
+          en.target._flyQueued = true;
           ready(en.target).then(() => show(en.target, delay));
         });
       }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
@@ -119,14 +121,27 @@
   }
 
   /* ---------- Reveal beim Scrollen ---------- */
+  // Einblenden, sobald sichtbar – oder sofort, wenn ein schneller Wisch das Element komplett übersprungen hat
   const revealIO = new IntersectionObserver(entries => {
     entries.forEach(en => {
-      if (!en.isIntersecting) return;
+      if (!en.isIntersecting && en.boundingClientRect.bottom > 0) return;
       en.target.classList.add('is-in');
       revealIO.unobserve(en.target);
     });
   }, { rootMargin: '0px 0px -12% 0px', threshold: 0.01 });
   $$('[data-reveal], [data-split]').forEach(el => revealIO.observe(el));
+
+  let sweepTimer = 0;
+  const sweep = () => {
+    const limit = window.innerHeight * 0.88;
+    $$('[data-reveal]:not(.is-in), [data-split]:not(.is-in)').forEach(el => {
+      if (el.getBoundingClientRect().top < limit && el.offsetParent) { el.classList.add('is-in'); revealIO.unobserve(el); }
+    });
+    if (window.__flyNow) $$('.fly:not(.is-shown)').forEach(el => {
+      if (el.getBoundingClientRect().top < limit && el.offsetParent) window.__flyNow(el);
+    });
+  };
+  window.addEventListener('scroll', () => { clearTimeout(sweepTimer); sweepTimer = setTimeout(sweep, 140); }, { passive: true });
 
   /* ---------- Scroll-Animationen (Hero, Statement, Parallax) ----------
      Performance-Regeln:
