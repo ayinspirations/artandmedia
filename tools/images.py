@@ -6,7 +6,7 @@ from PIL import Image, ImageOps
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'content', 'assets')
 OUT = os.path.join(ROOT, 'site', 'img')
-WIDTHS = [480, 960, 1600, 2400]
+WIDTHS = [480, 960, 1200, 1600, 2400]
 
 def process(rel, name):
     im = ImageOps.exif_transpose(Image.open(os.path.join(SRC, rel))).convert('RGB')

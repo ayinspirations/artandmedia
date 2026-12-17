@@ -175,7 +175,13 @@ def footer():
 <a class="proto-badge" href="sortierung.html" title="Projektnamen und Texte sind Arbeitstitel – zur Bildsortierung">Prototyp · Bildsortierung</a>'''
 
 
-def page(filename, title, desc, body, active='', og_img=None):
+def preload_tag(rel, sizes='100vw'):
+    m = manifest[rel]
+    srcset = ', '.join(f"img/{m['name']}-{w}.webp {w}w" for w in m['sizes'])
+    return f'<link rel="preload" as="image" type="image/webp" imagesrcset="{srcset}" imagesizes="{sizes}" fetchpriority="high">'
+
+
+def page(filename, title, desc, body, active='', og_img=None, preload=None):
     # Vorschaubild beim Teilen: immer das Logo. Absolute URL nötig (WhatsApp, LinkedIn …);
     # die Domain wird beim Vercel-Deploy durch tools/og-base.mjs auf die echte Adresse gesetzt.
     url = f"{SITE_URL}/{'' if filename == 'index.html' else filename}"
@@ -204,6 +210,7 @@ def page(filename, title, desc, body, active='', og_img=None):
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+{preload_tag(preload) if preload else ''}
 <link rel="stylesheet" href="css/style.css?v={CSS_V}">
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -281,6 +288,8 @@ def build_index():
       <span class="eyebrow eyebrow--plain eyebrow--gold">{e(MARKE['claim'])}</span>
       <h1 class="display hero__title">{lines(*MARKE['headline'])}</h1>
     </div>
+    <div class="hero__frame" aria-hidden="true"><i class="hf hf-t"></i><i class="hf hf-b"></i><i class="hf hf-l"></i><i class="hf hf-r"></i><i class="hc hc-tl"></i><i class="hc hc-tr"></i><i class="hc hc-bl"></i><i class="hc hc-br"></i></div>
+    <div class="hero__shade" aria-hidden="true"></div>
     <div class="hero__media">{media(hero_rel, '100vw', 'Leuchtende 3D-Logos von Mercedes-Benz und Mercedes-AMG PETRONAS Formula One Team an einer Gebäudefassade', eager=True)}</div>
     <div class="hero__caption wrap">
       <div class="hero__claim"><p class="h3">{e(MARKE['unterzeile'])}</p><p class="muted">Messebau · Storegestaltung · Möbelbau · Werbetechnik</p></div>
@@ -379,7 +388,7 @@ def build_index():
 '''
     page('index.html', f"ART AND MEDIA – {MARKE['claim']}",
          'Kreativer Ideen- und Produktionspartner für Agenturen: Messebau, Storegestaltung, Möbelbau, Lichtwerbung und Werbetechnik – diskret im Hintergrund, von der Idee bis zum fertigen Produkt.',
-         body, og_img=full_src(hero_rel))
+         body, og_img=full_src(hero_rel), preload=hero_rel)
 
 
 def build_agenturen():
@@ -436,7 +445,7 @@ def build_agenturen():
 </section>
 {cta()}
 '''
-    page('agenturen.html', 'Für Agenturen – ART AND MEDIA', f"{MARKE['unterzeile']} {MARKE['dreiklang']} Diskret im Hintergrund, kompromisslos in der Qualität.", body, 'agenturen')
+    page('agenturen.html', 'Für Agenturen – ART AND MEDIA', f"{MARKE['unterzeile']} {MARKE['dreiklang']} Diskret im Hintergrund, kompromisslos in der Qualität.", body, 'agenturen', preload=rel)
 
 
 def build_projekte():
@@ -532,7 +541,7 @@ def build_project(i, p):
   <span class="lb__count"></span>
 </div>
 '''
-    page(f"projekt-{p['slug']}.html", f"{p['kunde']} – {p['titel']} | ART AND MEDIA", p['text_entwurf'], body, 'projekte', og_img=full_src(hero))
+    page(f"projekt-{p['slug']}.html", f"{p['kunde']} – {p['titel']} | ART AND MEDIA", p['text_entwurf'], body, 'projekte', og_img=full_src(hero), preload=hero)
 
 
 def build_leistung(svc):
@@ -584,7 +593,7 @@ def build_leistung(svc):
 </section>
 {cta()}
 '''
-    page(href, f'{label} – ART AND MEDIA', ' '.join(text)[:155], body, 'leistungen', og_img=full_src(rel))
+    page(href, f'{label} – ART AND MEDIA', ' '.join(text)[:155], body, 'leistungen', og_img=full_src(rel), preload=rel)
 
 
 def build_kontakt():

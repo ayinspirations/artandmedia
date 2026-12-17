@@ -11,7 +11,7 @@
 
   /* ---------- Bilder sanft einblenden ---------- */
   $$('.media img').forEach(img => {
-    if (img.complete && img.naturalWidth) return;
+    if ((img.complete && img.naturalWidth) || img.getAttribute('fetchpriority') === 'high') return;
     img.setAttribute('data-loading', '');
     const done = () => img.removeAttribute('data-loading');
     img.addEventListener('load', done, { once: true });
@@ -19,21 +19,25 @@
   });
 
   /* ---------- Lade-Animation ---------- */
-  const markLoaded = () => requestAnimationFrame(() => document.body.classList.add('is-loaded'));
-  if (document.readyState === 'complete') markLoaded(); else window.addEventListener('load', markLoaded);
-  setTimeout(markLoaded, 1200); // Fallback, falls ein Bild hängt
+  requestAnimationFrame(() => document.body.classList.add('is-loaded'));
 
   /* ---------- Header: Glas-Effekt + Ausblenden beim Runterscrollen ---------- */
   const header = $('.header');
+  // Höhe, die sich beim Ein-/Ausblenden der Mobil-Adressleiste NICHT ändert
+  let vhStable = window.innerHeight;
   let lastY = window.scrollY;
+  let hScrolled = null, hHidden = false;
   const onHeader = () => {
     const y = window.scrollY;
-    header.classList.toggle('is-scrolled', y > 8);
+    const sc = y > 8;
+    if (sc !== hScrolled) { hScrolled = sc; header.classList.toggle('is-scrolled', sc); }
     const menuOpen = document.body.classList.contains('menu-open');
     if (!menuOpen && !reduce) {
-      const threshold = window.innerHeight * 0.6;
-      if (y > lastY + 4 && y > threshold) header.classList.add('is-hidden');
-      else if (y < lastY - 4 || y < threshold) header.classList.remove('is-hidden');
+      const threshold = vhStable * 0.6;
+      let hide = hHidden;
+      if (y > lastY + 4 && y > threshold) hide = true;
+      else if (y < lastY - 4 || y < threshold) hide = false;
+      if (hide !== hHidden) { hHidden = hide; header.classList.toggle('is-hidden', hide); }
     }
     lastY = y;
   };
@@ -67,49 +71,88 @@
   }, { rootMargin: '0px 0px -12% 0px', threshold: 0.01 });
   $$('[data-reveal], [data-split]').forEach(el => revealIO.observe(el));
 
-  /* ---------- Scroll-Scrubbing (Hero, Statement, Parallax) ---------- */
+  /* ---------- Scroll-Animationen (Hero, Statement, Parallax) ----------
+     Performance-Regeln:
+     - pro Frame nur window.scrollY lesen; Positionen werden vorab gemessen (kein Layout pro Frame)
+     - nur transform/opacity direkt am Element setzen (keine geerbten CSS-Variablen → kaum Style-Arbeit)
+     - nur schreiben, wenn sich der Wert ändert
+     - Höhenänderungen durch die Mobil-Adressleiste lösen keine Neuberechnung aus */
   const hero = $('.hero');
   const pHero = $('.p-hero');
+  const pHeroImg = pHero && $('img', pHero);
   const statements = $$('.statement');
-  statements.forEach(st => { st._words = $$('.w', st); });
+  statements.forEach(st => { st._words = $$('.w', st); st._lit = -1; });
+
+  const H = hero && {
+    text: $('.hero__text', hero), img: $('.hero__media img', hero), shade: $('.hero__shade', hero),
+    caption: $('.hero__caption', hero), cue: $('.hero__scroll', hero),
+    t: $('.hf-t', hero), b: $('.hf-b', hero), l: $('.hf-l', hero), r: $('.hf-r', hero),
+    tl: $('.hc-tl', hero), tr: $('.hc-tr', hero), bl: $('.hc-bl', hero), br: $('.hc-br', hero),
+    top: 0, total: 1, end: 0, T: 0, X: 0, B: 0, shift: 0, last: -1
+  };
+  let pHeroTop = 0, pHeroH = 1, pLast = -1;
+
+  const measure = () => {
+    vhStable = window.innerHeight;
+    const vw = document.documentElement.clientWidth;
+    if (H) {
+      const vh = H.text.parentElement.clientHeight;
+      H.top = hero.getBoundingClientRect().top + window.scrollY;
+      H.total = Math.max(1, (hero.offsetHeight - vh) * 0.85);
+      H.end = H.top + hero.offsetHeight;
+      const mobile = vw < 768, shortLand = vh < 560 && vw > vh;
+      const gap = Math.min(40, Math.max(18, vh * 0.03));
+      H.T = Math.min(H.text.offsetHeight + gap, vh * 0.72);
+      H.X = vw * (shortLand ? 0.22 : mobile ? 0.05 : 0.09);
+      H.B = vh * (mobile ? 0.04 : 0.06);
+      H.shift = H.T * 0.6;
+      H.last = -1;
+    }
+    if (pHero) { pHeroTop = pHero.getBoundingClientRect().top + window.scrollY; pHeroH = pHero.offsetHeight; pLast = -1; }
+    statements.forEach(st => { st._top = st.getBoundingClientRect().top + window.scrollY; st._h = st.offsetHeight; });
+  };
+
+  const renderHero = y => {
+    const p = clamp((y - H.top) / H.total);
+    const key = Math.round(p * 2000);
+    if (key === H.last) return;
+    H.last = key;
+    const e = easeInOut(clamp(p * 1.15)), k = 1 - e;
+    const T = Math.round(H.T * k), X = Math.round(H.X * k), B = Math.round(H.B * k);
+    H.t.style.transform = `translate3d(0, calc(-100% + ${T}px), 0)`;
+    H.b.style.transform = `translate3d(0, calc(100% - ${B}px), 0)`;
+    H.l.style.transform = `translate3d(calc(-100% + ${X}px), 0, 0)`;
+    H.r.style.transform = `translate3d(calc(100% - ${X}px), 0, 0)`;
+    H.tl.style.transform = `translate3d(${X}px, ${T}px, 0) scale(${k})`;
+    H.tr.style.transform = `translate3d(${-X}px, ${T}px, 0) scale(${k})`;
+    H.bl.style.transform = `translate3d(${X}px, ${-B}px, 0) scale(${k})`;
+    H.br.style.transform = `translate3d(${-X}px, ${-B}px, 0) scale(${k})`;
+    H.img.style.transform = `translate3d(0, ${k * H.shift}px, 0) scale(${1.18 - e * 0.18})`;
+    H.shade.style.opacity = e;
+    H.text.style.opacity = clamp(1 - p * 2.6);
+    H.text.style.transform = `translate3d(0, ${-p * vhStable * 0.12}px, 0) scale(${1 - p * 0.08})`;
+    H.caption.style.opacity = clamp((p - 0.72) * 4);
+    H.caption.style.transform = `translate3d(0, ${(1 - p) * 30}px, 0)`;
+    if (H.cue) H.cue.style.opacity = clamp(1 - p * 8);
+  };
 
   const scrub = () => {
-    const vh = window.innerHeight;
-    if (hero && !reduce) {
-      const r = hero.getBoundingClientRect();
-      const total = r.height - vh;
-      const p = clamp(-r.top / (total * 0.85));
-      hero.style.setProperty('--p', p.toFixed(4));
-      hero.style.setProperty('--e', easeInOut(clamp(p * 1.15)).toFixed(4));
+    const y = window.scrollY, vh = vhStable;
+    if (H && !reduce && y < H.end) renderHero(y);
+    if (pHeroImg && !reduce && y < pHeroTop + pHeroH) {
+      const p = clamp((y - pHeroTop) / pHeroH), key = Math.round(p * 1000);
+      if (key !== pLast) { pLast = key; pHeroImg.style.transform = `translate3d(0, ${p * vh * 0.12}px, 0) scale(${1 + p * 0.06})`; }
     }
-    if (pHero && !reduce) {
-      const r = pHero.getBoundingClientRect();
-      pHero.style.setProperty('--p', clamp(-r.top / r.height).toFixed(4));
-    }
-    statements.forEach(st => {
-      const r = st.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) return;
-      const p = reduce ? 1 : clamp((vh * 0.82 - r.top) / (r.height + vh * 0.35));
+    for (const st of statements) {
+      const top = st._top - y;
+      if (top + st._h < 0 || top > vh) continue;
+      const p = reduce ? 1 : clamp((vh * 0.82 - top) / (st._h + vh * 0.35));
       const lit = Math.round(p * st._words.length);
-      st._words.forEach((w, i) => w.classList.toggle('on', i < lit));
-    });
+      if (lit === st._lit) continue;
+      st._words.forEach((w, i) => { if ((i < lit) !== (i < st._lit)) w.classList.toggle('on', i < lit); });
+      st._lit = lit;
+    }
   };
-
-  /* Hero: Bildkarte startet immer unterhalb der Headline (gemessen, nicht geschätzt) */
-  const heroText = hero && $('.hero__text', hero);
-  const heroMedia = hero && $('.hero__media', hero);
-  const layoutHero = () => {
-    if (!hero || reduce) return;
-    const vh = window.innerHeight;
-    const gap = Math.min(40, Math.max(18, vh * 0.03));
-    const top = Math.min(heroText.offsetHeight + gap, vh * 0.72);
-    heroMedia.style.setProperty('--t', `${Math.round(top)}px`);
-    hero.style.setProperty('--shift', `${Math.round(top * 0.6)}px`);
-  };
-  layoutHero();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutHero);
-  window.addEventListener('load', layoutHero);
-  window.addEventListener('resize', layoutHero, { passive: true });
 
   let ticking = false;
   const onScroll = () => {
@@ -118,8 +161,20 @@
     requestAnimationFrame(() => { onHeader(); scrub(); ticking = false; });
   };
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
-  onHeader(); scrub();
+
+  // Neu messen nur bei echter Größenänderung (Breite oder große Höhenänderung), nicht bei der Adressleiste
+  let lastW = document.documentElement.clientWidth, lastH = window.innerHeight, resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    const w = document.documentElement.clientWidth, h = window.innerHeight;
+    if (w === lastW && Math.abs(h - lastH) < 160) return;
+    lastW = w; lastH = h;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { measure(); scrub(); }, 120);
+  }, { passive: true });
+  const remeasure = () => { measure(); scrub(); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+  window.addEventListener('load', remeasure);
+  measure(); onHeader(); scrub();
 
   /* ---------- Leistungen: Sticky-Bühne ---------- */
   const svcItems = $$('.svc__item');
