@@ -55,7 +55,32 @@
       const decoded = done.then(() => (img.decode ? img.decode().catch(() => {}) : null));
       return Promise.race([decoded, new Promise(r => setTimeout(r, 1500))]);
     };
-    const show = (el, delay) => { el.style.setProperty('--fd', `${delay}ms`); requestAnimationFrame(() => el.classList.add('is-shown')); };
+    // Web Animations API: feste Keyframes von unsichtbar/unten nach sichtbar/oben – kein Springen in Safari
+    const EXPO = 'cubic-bezier(.16,1,.3,1)', SOFT = 'cubic-bezier(.25,.1,.25,1)';
+    const play = (node, frames, ms, easing, delay) => node.animate(frames, { duration: ms, easing, delay, fill: 'both' });
+    const show = (el, delay) => {
+      // zwei Frames Puffer: Safari zeichnet ein frisch dekodiertes Bild sonst erst etwas später
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const img = $('img', el), anims = [];
+        if (el.closest('.grid')) {
+          // Mosaik: Kachel bleibt stehen, Foto gleitet in der Kachel hoch, blendet ein und zoomt sanft
+          if (img) {
+            anims.push(play(img, [{ opacity: 0 }, { opacity: 1 }], 1100, SOFT, delay));
+            anims.push(play(img, [{ translate: '0 14%', scale: '1.14' }, { translate: '0 0', scale: '1' }], 1700, EXPO, delay));
+          }
+          const cap = $('.card__caption', el);
+          if (cap) anims.push(play(cap, [{ opacity: 0, transform: 'translate3d(0,16px,0)' }, { opacity: 1, transform: 'none' }], 1000, EXPO, delay + 150));
+        } else {
+          // Freistehende Bilder: das ganze Bild gleitet von unten hoch und blendet ein, Foto zoomt sanft
+          anims.push(play(el, [{ opacity: 0 }, { opacity: 1 }], 1200, SOFT, delay));
+          anims.push(play(el, [{ transform: 'translate3d(0,100px,0)' }, { transform: 'none' }], 1600, EXPO, delay));
+          if (img) anims.push(play(img, [{ scale: '1.1' }, { scale: '1' }], 2000, EXPO, delay));
+        }
+        el.classList.add('is-shown');
+        // Danach Animationen entfernen, damit Hover-Effekte wieder frei greifen
+        Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => anims.forEach(a => a.cancel()));
+      }));
+    };
     window.__flyNow = el => { if (el.classList.contains('is-shown') || el._flyQueued) return; el._flyQueued = true; ready(el).then(() => show(el, 0)); };
     if (reduce || !('IntersectionObserver' in window)) flies.forEach(el => el.classList.add('is-shown'));
     else {

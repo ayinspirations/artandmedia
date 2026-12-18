@@ -833,35 +833,19 @@ ul, ol { padding: 0; list-style: none; }
 .marquee.is-paused .marquee__track { animation-play-state: paused; }
 
 /* Bilder „faden“ weich von unten herein – wie Apple-Bildkacheln.
-   Zeitgesteuert (nicht scrollgesteuert): immer gleich weich, egal wie schnell gescrollt wird.
-   main.js startet die Animation erst, wenn das Foto dekodiert ist, und staffelt nebeneinanderliegende Bilder. */
-.js .fly {
-  opacity: 0; transform: translate3d(0, 90px, 0);
-  transition: opacity 1.2s cubic-bezier(.25, .1, .25, 1) var(--fd, 0ms), transform 1.5s cubic-bezier(.16, 1, .3, 1) var(--fd, 0ms);
-}
-.js .fly.is-shown { opacity: 1; transform: none; }
-.js .fly .media img, .js .media.fly img {
-  scale: 1.1;
-  transition: scale 2s cubic-bezier(.16, 1, .3, 1) var(--fd, 0ms), transform 1.1s var(--ease), filter 0.8s var(--ease), opacity 0.5s var(--ease);
-}
-.js .fly.is-shown .media img, .js .media.fly.is-shown img { scale: 1; }
+   Startzustand hier; die Bewegung selbst spielt main.js per Web Animations API ab
+   (feste Start-/Endwerte, läuft auch in Safari zuverlässig auf der GPU).
+   Kein farbiger Platzhalter: bis zum Einblenden ist der Bereich schwarz wie der Hintergrund. */
+.js .fly:not(.is-shown) { opacity: 0; }
+.js .fly .media, .js .media.fly { background: transparent; }
 
-/* Referenz-Mosaik: Kachel bleibt fest (keine Lücken), nur das Foto gleitet in der Kachel hoch und blendet ein */
-.js .grid .fly { opacity: 1; transform: none; transition: none; }
+/* Referenz-Mosaik: Kachel bleibt fest (keine Lücken), nur das Foto gleitet in der Kachel hoch */
+.js .grid .fly:not(.is-shown) { opacity: 1; }
+.js .grid .fly:not(.is-shown) .card__media img, .js .grid .fly:not(.is-shown) .card__caption { opacity: 0; }
 .js .grid .fly .card__media { background: var(--bg); }
-.js .grid .fly .card__media img {
-  opacity: 0; translate: 0 14%; scale: 1.14;
-  transition: opacity 1.1s cubic-bezier(.25, .1, .25, 1) var(--fd, 0ms), translate 1.5s cubic-bezier(.16, 1, .3, 1) var(--fd, 0ms),
-              scale 2s cubic-bezier(.16, 1, .3, 1) var(--fd, 0ms), transform 1.1s var(--ease), filter 0.8s var(--ease);
-}
-.js .grid .fly.is-shown .card__media img { opacity: 1; translate: 0 0; scale: 1; }
-.js .grid .fly .card__caption { opacity: 0; transform: translate3d(0, 16px, 0); transition: opacity 1s var(--ease) calc(var(--fd, 0ms) + 150ms), transform 1.2s var(--ease) calc(var(--fd, 0ms) + 150ms); }
-.js .grid .fly.is-shown .card__caption { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .fly { opacity: 1; transform: none; }
-  .js .fly .media img, .js .media.fly img, .js .grid .fly .card__media img { scale: 1; translate: none; opacity: 1; }
-  .js .grid .fly .card__caption { opacity: 1; transform: none; }
+  .js .fly:not(.is-shown), .js .grid .fly:not(.is-shown) .card__media img, .js .grid .fly:not(.is-shown) .card__caption { opacity: 1; }
 }
 
 /* Grid-Karten: gestaffelt */
