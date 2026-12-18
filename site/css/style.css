@@ -819,8 +819,15 @@ ul, ol { padding: 0; list-style: none; }
    Damit kann nichts mehr hinter dem Scrollen herhinken. */
 @media (hover: none) {
   .p-hero img { animation: none !important; transform: none !important; }
-  .statement .w { animation: none !important; color: var(--fg); }
+  /* Einleitung: Wörter hellen nacheinander auf – zeitgesteuert (nicht scrollgekoppelt), nur Transparenz → GPU, kein Ruckeln */
+  .statement .w {
+    animation: none !important; color: var(--fg); opacity: 0.16;
+    transition: opacity 0.7s cubic-bezier(.25, .1, .25, 1) calc(var(--i, 0) * 55ms + 100ms);
+  }
   .statement .w.gold { color: var(--gold); }
+  .js .statement[data-reveal] { opacity: 1; will-change: auto; transition: none; }
+  .js .statement[data-reveal]:not(.is-in) .w { will-change: opacity; }
+  .statement.is-in .w { opacity: 1; }
 }
 /* Laufband anhalten, solange es nicht sichtbar ist (spart Grafikleistung beim Scrollen) */
 .marquee.is-paused .marquee__track { animation-play-state: paused; }
